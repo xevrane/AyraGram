@@ -34,6 +34,15 @@ for an answer before you start, so your work is not wasted.
 The automatic check on GitHub does not build the app, because a full build takes
 hours. Please say in the pull request if you could not build it.
 
+### What happens next
+
+- `main` is protected, so every change needs a pull request, also from the maintainer.
+- The **repository** check must pass, and your branch must be up to date with `main`.
+- A maintainer reads your change and may ask questions. Answer and resolve every comment.
+- Your pull request is merged as one commit, so its title should say what it does.
+
+[Maintaining AyraGram](docs/maintaining.md) explains the rules in full.
+
 ### Style
 
 - Match the code around your change. [REVIEW.md](REVIEW.md) has the detailed rules.

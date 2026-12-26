@@ -19,3 +19,4 @@
 - [How the code is organised](architecture.md)
 - [Contributing](../CONTRIBUTING.md)
 - [Code style](../REVIEW.md)
+- [Maintaining and releasing](maintaining.md)

@@ -494,6 +494,7 @@ AyraGram is written in C++20 with Qt 6.12 and built with CMake.
 | [Privacy](PRIVACY.md) | [API credentials](docs/api_credentials.md) |
 | [Getting help](SUPPORT.md) | [Code style](REVIEW.md) |
 | [Changelog](CHANGELOG.md) | [Security policy](SECURITY.md) |
+| | [Maintaining and releasing](docs/maintaining.md) |
 
 ## Contributing
 
