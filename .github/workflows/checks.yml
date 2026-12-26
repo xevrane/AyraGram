@@ -1,0 +1,23 @@
+name: Checks
+
+# Quick checks only. A full build takes hours, so it is not done here.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  repository:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Check the repository
+        run: python3 tools/check_repo.py

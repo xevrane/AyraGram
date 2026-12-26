@@ -1,0 +1,7 @@
+<RCC>
+    <qresource prefix="/gui">
+        <file alias="art/ayra/default/app.png">../../art/ayra/default/app.png</file>
+        <file alias="art/ayra/default/app_icon.ico">../../art/ayra/default/app_icon.ico</file>
+        <file alias="icons/ayra/nocover.svg">../../icons/ayra/nocover.svg</file>
+    </qresource>
+</RCC>

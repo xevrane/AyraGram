@@ -1,0 +1,22 @@
+[Desktop Entry]
+Name=AyraGram Desktop
+Comment=Desktop version of AyraGram
+TryExec=AyraGram
+Exec=env DESKTOPINTEGRATION=1 AyraGram -- %U
+Icon=com.ayragram.desktop
+Terminal=false
+StartupWMClass=AyraGram
+Type=Application
+Categories=Chat;Network;InstantMessaging;Qt;
+MimeType=x-scheme-handler/tg;x-scheme-handler/tonsite;x-scheme-handler/ton;
+Keywords=tg;chat;im;messaging;messenger;sms;telegram;tdesktop;
+Actions=quit;
+DBusActivatable=true
+SingleMainWindow=true
+X-GNOME-UsesNotifications=true
+X-GNOME-SingleWindow=true
+
+[Desktop Action quit]
+Exec=AyraGram -quit
+Name=Quit AyraGram
+Icon=application-exit

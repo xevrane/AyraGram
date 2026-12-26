@@ -1,0 +1,78 @@
+/*
+ * This is the source code of AyuGram for Desktop.
+ *
+ * We do not and cannot prevent the use of our code,
+ * but be respectful and credit the original author.
+ *
+ * Copyright @Radolyn, 2025
+ */
+
+using "ui/colors.palette";
+using "ui/chat/chat.style";
+using "ui/widgets/widgets.style";
+using "dialogs/dialogs.style";
+
+ayraGhostIcon: icon {{ "ayra/ghost", menuIconColor }};
+ayraGhostModeGlobalIcon: icon {{ "ayra/ghost_mode_global", historyPeerUserpicFg }};
+ayraEditsHistoryIcon: icon {{ "ayra/edits_history", menuIconColor }};
+ayraLReadMenuIcon: icon {{ "ayra/lread", menuIconColor }};
+ayraSReadMenuIcon: icon {{ "ayra/sread", menuIconColor }};
+ayraStreamerModeMenuIcon: icon {{ "ayra/streamer", menuIconColor }};
+ayraMenuIconTTLAny: icon {{ "menu/auto_delete_plain", menuIconColor }};
+ayraToBeginningMenuIcon: icon {{ "ayra/to_beginning", menuIconColor }};
+ayraRepeatMenuIcon: icon {{ "ayra/repeat", menuIconColor }};
+ayraContactsMutualIcon: icon {{ "ayra/contacts_mutual", contactsStatusFg }};
+ayraContactsMutualIconOver: icon {{ "ayra/contacts_mutual", contactsStatusFgOver }};
+
+messageFieldAttachIcon: icon {{ "ayra/message_field/attach", menuIconColor }};
+messageFieldCommandsIcon: icon {{ "ayra/message_field/commands", menuIconColor }};
+messageFieldEmojiIcon: icon {{ "ayra/message_field/emoji", menuIconColor }};
+messageFieldVoiceIcon: icon {{ "ayra/message_field/voice", menuIconColor }};
+messageFieldTTLIcon: icon {{ "ayra/message_field/ttl", menuIconColor }};
+messageFieldCocoonAiIcon: icon{
+	{ size(24px, 24px), transparent },
+	{ "chat/ai_letters-20x20", menuIconColor, point(2px, 2px) },
+	{ "chat/ai_star1-20x20", menuIconColor, point(2px, 2px) },
+	{ "chat/ai_star2-20x20", menuIconColor, point(2px, 2px) },
+};
+
+inChannelBadgeIcon: icon {{ "ayra/channel", msgInDateFg }};
+inChannelBadgeSelectedIcon: icon {{ "ayra/channel", msgInDateFgSelected }};
+outChannelBadgeIcon: icon {{ "ayra/channel", msgOutDateFg }};
+outChannelBadgeSelectedIcon: icon {{ "ayra/channel", msgOutDateFgSelected }};
+
+
+winEnterWithGuestIcon: icon {{ "ayra/ghost_tray", windowFg }};
+
+editedIcon: IconEmoji{
+    icon: icon{{ "ayra/edited", windowFg }};
+    padding: margins(-2px, 0px, -2px, 0px);
+    useIconColor: false;
+}
+
+deletedIcon: IconEmoji{
+    icon: icon{{ "ayra/trash_bin", windowFg }};
+    padding: margins(-2px, 0px, -2px, 0px);
+    useIconColor: false;
+}
+
+burntIcon: IconEmoji{
+    icon: icon{{ "ayra/burnt", windowFg }};
+    padding: margins(-2px, 0px, -2px, 0px);
+    useIconColor: false;
+}
+
+
+ayraHistoryFileInPlugin: icon {{ "ayra/history_file_plugin", historyFileInIconFg }};
+ayraHistoryFileInPluginSelected: icon {{ "ayra/history_file_plugin", historyFileInIconFgSelected }};
+ayraHistoryFileOutPlugin: icon {{ "ayra/history_file_plugin", historyFileOutIconFg }};
+ayraHistoryFileOutPluginSelected: icon {{ "ayra/history_file_plugin", historyFileOutIconFgSelected }};
+
+ayraHistoryForwardsTop: -18px;
+ayraHistoryForwardsInIcon: icon {{ "mini_forward", msgInDateFg }};
+ayraHistoryForwardsInSelectedIcon: icon {{ "mini_forward", msgInDateFgSelected }};
+ayraHistoryForwardsOutIcon: icon {{ "mini_forward", historyOutIconFg }};
+ayraHistoryForwardsOutSelectedIcon: icon {{ "mini_forward", historyOutIconFgSelected }};
+ayraHistoryForwardsInvertedIcon: icon {{ "mini_forward", historySendingInvertedIconFg }};
+
+menuIconClearAttention: icon {{ "menu/clear", menuIconAttentionColor }};
