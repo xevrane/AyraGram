@@ -2,7 +2,7 @@
 #define MyAppName "AyraGram Desktop"
 #define MyAppPublisher "AyraGram"
 #define MyAppExeName "AyraGram.exe"
-#define MyAppId "EC4A0A83-5A77-45CA-A60C-87C5BBB83816"
+#define MyAppId "9D5F2C1E-7B64-4E0A-A3D8-2C61F0B7E94A"
 #define CurrentYear GetDateTimeString('yyyy','','')
 
 [Setup]
@@ -20,7 +20,7 @@ AllowNoIcons=yes
 OutputDir={#ReleasePath}
 SetupIconFile={#SourcePath}..\Resources\art\icon256.ico
 UninstallDisplayName={#MyAppName}
-UninstallDisplayIcon={app}\Telegram.exe
+UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma
 SolidCompression=yes
 DisableStartupPrompt=yes
@@ -30,7 +30,10 @@ CloseApplications=force
 DisableDirPage=no
 DisableProgramGroupPage=no
 WizardStyle=modern
-SignTool=sha256
+LicenseFile={#SourcePath}..\..\LICENSE
+#ifdef MySignTool
+SignTool={#MySignTool}
+#endif
 
 #ifndef MyOutputBaseFilename
   #if MyBuildTarget == "winarm"
@@ -74,8 +77,10 @@ Name: "ua";      MessagesFile: "compiler:Languages\Ukrainian.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
-Source: "{#ReleasePath}\Telegram.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#ReleasePath}\Updater.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#ReleasePath}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourcePath}..\..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
+Source: "{#SourcePath}..\..\LEGAL"; DestDir: "{app}"; DestName: "LEGAL.txt"; Flags: ignoreversion
+Source: "{#SourcePath}..\..\NOTICE.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#ReleasePath}\{#ModulesFolder}\TelegramWidgetHelper.exe"; DestDir: "{app}\{#ModulesFolder}"; Flags: ignoreversion
 #if MyBuildTarget != "winarm"
 Source: "{#ReleasePath}\{#ModulesFolder}\d3d\d3dcompiler_47.dll"; DestDir: "{app}\{#ModulesFolder}\d3d"; Flags: ignoreversion

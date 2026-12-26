@@ -9,6 +9,7 @@
     <a href="https://github.com/Ansh-Vortex/AyraGram/actions/workflows/checks.yml"><img src="https://github.com/Ansh-Vortex/AyraGram/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
   </p>
   <p>
+    <a href="#download">Download</a> ·
     <a href="#overview">Overview</a> ·
     <a href="#features">Features</a> ·
     <a href="#the-new-design">Design</a> ·
@@ -18,6 +19,21 @@
     <a href="#contributing">Contributing</a>
   </p>
 </div>
+
+## Download
+
+**[Download the newest version](https://github.com/Ansh-Vortex/AyraGram/releases/latest)** for 64-bit Windows 10 or 11.
+
+| File | Choose it if |
+| --- | --- |
+| `AyraGram-...-setup.exe` | You want to install it like a normal app |
+| `AyraGram-...-portable.zip` | You want to run it from a folder without installing |
+
+Windows may show **Windows protected your PC**, because the app is not signed by a company
+that Windows knows. Check that you got the file from this page, then choose **More info** and
+**Run anyway**. Each release lists SHA-256 checksums, so you can check your file.
+
+AyraGram does not update itself. See [how to update](docs/faq.md#does-it-update-itself).
 
 ## Overview
 
@@ -36,6 +52,7 @@ It takes the full Telegram Desktop app and changes three things:
 <details>
 <summary><b>Table of contents</b></summary>
 
+- [Download](#download)
 - [Overview](#overview)
 - [AyraGram and Telegram Desktop](#ayragram-and-telegram-desktop)
 - [Features](#features)
@@ -395,7 +412,8 @@ Found a security problem? Please report it privately, as described in
 
 ## Build from source
 
-There is no ready-made download yet, so you build AyraGram yourself.
+You only need this if you want to change the code. Otherwise, use the
+[ready-made download](#download).
 
 ### What you need
 
@@ -522,7 +540,7 @@ Log out of that account in AyraGram and log in again. That removes its locks.
 <details>
 <summary><b>Does it update itself?</b></summary>
 
-No. Get the newest code and build it again.
+No. Download the newest version and install it over the old one. Your login stays.
 
 </details>
 

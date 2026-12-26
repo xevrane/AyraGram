@@ -12,8 +12,14 @@ mode, keeping deleted messages and hiding ads may go against its
 
 ### Where can I download it?
 
-There is no ready-made download yet. Follow the
-[Windows build guide](building-win.md). Do not trust copies from other websites.
+Only from the [releases page](https://github.com/Ansh-Vortex/AyraGram/releases/latest).
+Do not trust copies from other websites. You can also
+[build it yourself](building-win.md).
+
+### Why does Windows warn me?
+
+The app is not signed by a company that Windows knows. If you got it from the releases page,
+choose **More info** and **Run anyway**.
 
 ### Does it work on Linux or macOS?
 
@@ -46,8 +52,18 @@ Plugins made for other apps do not work in AyraGram.
 
 ### Does it update itself?
 
-No. Get the newest code with `git pull` and
-`git submodule update --init --recursive`, then build again.
+No. Close AyraGram fully first, also in the tray, then:
+
+- **Installed with setup:** run the newest setup file. Your login stays.
+- **Portable:** replace the files from the newest zip and keep your `tdata` folder. It holds
+  your login.
+- **Built yourself:** run `git pull` and `git submodule update --init --recursive`, then build
+  again.
+
+### How do I remove it?
+
+Use **Installed apps** in Windows settings. This also deletes the login and local data of
+that copy. For the portable version, delete its folder.
 
 ### Can I use official Telegram Desktop as well?
 
