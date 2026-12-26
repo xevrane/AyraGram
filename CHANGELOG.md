@@ -3,7 +3,9 @@
 This file lists what changed in AyraGram. Changes in the Telegram Desktop version it is
 based on are in [changelog.txt](changelog.txt).
 
-## Next version
+## 7.5.2 (26 December 2026)
+
+Based on Telegram Desktop 7.5.1.
 
 ### Added
 
@@ -28,7 +30,7 @@ based on are in [changelog.txt](changelog.txt).
 - Saving deleted and edited messages, Local Premium and Disable Ads are now in
   **AyraGram Features**
 
-## First public version (26 December 2026)
+## 7.5.1, the first public version (26 December 2026)
 
 Based on Telegram Desktop 7.5.1.
 
