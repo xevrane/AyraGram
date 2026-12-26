@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the [newest release](https://github.com/Ansh-Vortex/AyraGram/releases/latest) and the newest
+Only the [newest release](https://github.com/xevrane/AyraGram/releases/latest) and the newest
 code on the `main` branch get security fixes.
 
 ## Report a problem
@@ -10,7 +10,7 @@ code on the `main` branch get security fixes.
 **Please do not open a public issue for a security problem.**
 
 Use GitHub's private form:
-[Report a vulnerability](https://github.com/Ansh-Vortex/AyraGram/security/advisories/new).
+[Report a vulnerability](https://github.com/xevrane/AyraGram/security/advisories/new).
 
 If the form is not available, open an issue that only says you want to report a
 security problem, without any details, and wait for a private way to send them.
