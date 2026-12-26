@@ -1,0 +1,50 @@
+# Privacy
+
+AyraGram has no server of its own. It does not collect statistics, and it does not send
+crash reports.
+
+This page describes AyraGram as built from this repository. Telegram has its own
+[privacy policy](https://telegram.org/privacy) for your account and messages.
+
+## What is stored on your computer
+
+AyraGram keeps its data in the `tdata` folder.
+
+| Data | File | Protection |
+| --- | --- | --- |
+| Your login and Telegram cache | several files | Encrypted; set a passcode in Settings for real protection |
+| AyraGram settings | `ayra_settings.json` | Not encrypted |
+| Saved deleted and edited messages, if turned on | `ayradata.db` | Not encrypted |
+| Which chats are locked, and your PIN | `ayra_chat_lock.json` | The PIN is stored as a salted hash; the list of chats is not encrypted |
+
+**Never share your `tdata` folder.** Someone who has it may be able to use your account.
+
+## What goes to other services
+
+Your messages, calls and files go through Telegram, as in any Telegram app. AyraGram only
+contacts these other services for these features:
+
+| Service | When | What it gets | How to avoid it |
+| --- | --- | --- | --- |
+| Google, Yandex or Microsoft | You choose it as Translation Provider and translate | The text to translate | Keep Telegram as the provider, which is the default |
+| Apple iTunes search | A song on a profile has no cover | The artist and song name | Turn on Reduce Network Activity |
+| dpaste.com | You publish or import filters with a link | The filters, which anyone with the link can read | Use the clipboard instead |
+
+These services also see your internet address, like any website you visit.
+
+If you turn on **Improve Link Previews**, some links you send, such as X or TikTok links,
+are changed to other websites. The people who open them visit those websites. It is off
+by default.
+
+Links, bots and mini apps you open can contact their own websites.
+
+## Other people's privacy
+
+Saving deleted messages keeps things that others wanted to remove. Please be considerate,
+and follow the laws where you live.
+
+## Remove your data
+
+To delete what is on this computer, log out in the app, close it and delete the `tdata`
+folder. To delete your Telegram account, use Telegram's own
+[account page](https://my.telegram.org/auth?to=delete).

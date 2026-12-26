@@ -7,46 +7,96 @@
     <img src="https://img.shields.io/badge/platform-Windows-8b6cf0" alt="Platform: Windows">
     <a href="https://github.com/Ansh-Vortex/AyraGram/actions/workflows/checks.yml"><img src="https://github.com/Ansh-Vortex/AyraGram/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
   </p>
+  <p>
+    <a href="#features">Features</a> ·
+    <a href="#screenshots">Screenshots</a> ·
+    <a href="#build-it">Build it</a> ·
+    <a href="#guides">Guides</a> ·
+    <a href="CONTRIBUTING.md">Contribute</a>
+  </p>
 </div>
 
 ![Voice message player](docs/screenshots/player.png)
 
 AyraGram is an unofficial Telegram client written in C++ and Qt. It uses your
-normal Telegram account and Telegram's own servers.
+normal Telegram account and Telegram's own servers, so your chats are the same as
+on your phone.
 
 ## Features
 
-**Find and follow your chats**
-- **Quick jump:** press `Ctrl + Space` to reach any chat, setting or action.
-- **Waiting for you:** a list of people who wrote last and have no answer yet.
-- **Catch me up:** replies, mentions and popular messages from a busy group first.
-- **Snooze:** hide a chat and let it come back later by itself.
-- **Two chats side by side** in one window.
+This is the short list. [docs/features.md](docs/features.md) explains each one and
+where to find it.
 
-**Media and calls**
-- A player for music and voice messages, with a queue and speed control.
-- Voice messages turned into text.
-- Redesigned calls, group calls and photo viewer.
-- Saved Messages sorted into photos, links, files, voice and notes.
+### New in AyraGram
+
+**Keep up with your chats**
+
+| Feature | What it does |
+| --- | --- |
+| **Quick jump** | Press `Ctrl + Space` and type to reach any chat, setting or action |
+| **Catch me up** | With 20 or more new messages, shows replies to you, polls, the most liked messages, photos, links and files first |
+| **Waiting for you** | Lists people who wrote last and have no answer yet, with a reply box and Mark all as read |
+| **Snooze** | Hides a chat until tonight, tomorrow, Monday or a time you pick |
+| **Two chats side by side** | Drag a chat to the side, or right-click it and choose Open on the Side |
+| **Organised Saved Messages** | Sorts what you saved into photos, links, files, voice, notes and music, with one search for all of it |
 
 **Privacy**
-- **Chat Lock:** put single chats behind a PIN.
-- **Ghost mode:** choose what others see, such as read and online status.
-- **Message history:** keep deleted and edited messages on your own computer.
-- **Filters:** hide messages that match your rules.
 
-**Look**
-- Purple by default, in dark and light, with a Telegram blue theme as an option.
+| Feature | What it does |
+| --- | --- |
+| **Chat Lock** | Hides the name, photo and messages of single chats behind a 4-digit PIN |
+
+**Voice, music and calls**
+
+| Feature | What it does |
+| --- | --- |
+| **New player** | Waveform, queue, speed, volume and 5-second skips for voice messages and music |
+| **Voice to text in the player** | Shows the text of a voice message while you listen |
+| **New call screens** | Redesigned calls, video calls and group calls that react to who is speaking |
+
+**Look and feel**
+
+| Feature | What it does |
+| --- | --- |
+| **Purple design** | Redesigned login, chat list, chats, menus, profile, settings, notifications and photo viewer, in dark and light |
+| **Telegram blue theme** | An extra theme if you like the classic colours |
+| **Buttons beside messages** | Reply, react and more when you point at a message |
+| **Smooth and light** | Smoother scrolling and animations, and unused memory is given back when the app is idle |
+
+### Also included
+
+AyraGram also keeps the extra tools of the project it is based on, credited in
+[NOTICE.md](NOTICE.md):
+
+- **Ghost mode:** choose whether to send read, story, online and typing status.
+- **Message history:** save deleted messages and earlier versions of edited ones.
+- **Message filters:** hide messages with your own rules, or shadow ban a person.
+- **Streamer mode:** keep the app window out of screen recordings and sharing.
+- **Message Shot:** turn selected messages into a neat picture.
+- **Translation:** Telegram, Google, Yandex, Microsoft or your system.
+- **Details:** user and chat IDs, message details and approximate account age.
+- **No ads**, and send confirmations for stickers, GIFs, voice and round videos.
+- **Many look settings:** avatar corners, bubble radius, message width, fonts, and
+  which buttons and menu items to show.
+
+You also get the usual Telegram Desktop features, such as folders, topics, stickers,
+bots and several accounts.
 
 ## Screenshots
 
-The people and messages in these pictures are made up.
+These are made-up people and messages.
 
-| Two chats side by side | Waiting for you |
+| Quick jump | Catch me up |
 | --- | --- |
+| ![Quick jump](docs/screenshots/quick-jump.png) | ![Catch me up](docs/screenshots/catch-me-up.png) |
+| **Two chats side by side** | **Waiting for you** |
 | ![Two chats](docs/screenshots/two-chats.png) | ![Waiting for you](docs/screenshots/waiting-for-you.png) |
-| **Calls** | **Telegram blue theme** |
-| ![Calls](docs/screenshots/calls.png) | ![Blue theme](docs/screenshots/blue-theme.png) |
+| **Saved Messages** | **Chat Lock** |
+| ![Saved Messages](docs/screenshots/saved-messages.png) | ![Chat Lock](docs/screenshots/chat-lock.png) |
+| **Calls** | **Group calls** |
+| ![Calls](docs/screenshots/calls.png) | ![Group call](docs/screenshots/group-call.png) |
+| **Notifications** | **Telegram blue theme** |
+| ![Notifications](docs/screenshots/notifications.png) | ![Blue theme](docs/screenshots/blue-theme.png) |
 
 ## Build it
 
@@ -67,28 +117,31 @@ Read the full [Windows guide](docs/building-win.md) first. It lists the exact
 Visual Studio parts and the terminal to use. Guides for [Linux](docs/building-linux.md)
 and [macOS](docs/building-mac.md) are included, but AyraGram is only tested on Windows.
 
-## Where things are
+## Guides
 
-| Folder | What is in it |
+| Page | What it is for |
 | --- | --- |
-| `Telegram/SourceFiles/ayra` | Most AyraGram features and settings |
-| `Telegram/SourceFiles` | The rest of the app |
-| `Telegram/Resources` | Icons, texts and themes |
-| `Telegram/lib_ui` | Buttons, menus and other interface parts |
-| `docs` | Build guides and pictures |
+| [Features](docs/features.md) | Every feature and where to find it |
+| [Keyboard shortcuts](docs/shortcuts.md) | The keys you can use |
+| [Questions and answers](docs/faq.md) | Common questions and problems |
+| [Privacy](PRIVACY.md) | What is stored and which services are contacted |
+| [Security](SECURITY.md) | How to report a security problem |
+| [How the code is organised](docs/architecture.md) | Where to start in the code |
+| [Contributing](CONTRIBUTING.md) | How to report bugs and send changes |
+| [Changelog](CHANGELOG.md) | What changed |
+| [Getting help](SUPPORT.md) | Where to ask |
 
 ## Help out
 
 Bug reports, ideas and pull requests are welcome. Start with
 [CONTRIBUTING.md](CONTRIBUTING.md) and follow the [Code of Conduct](CODE_OF_CONDUCT.md).
-Found a security problem? Please report it privately, as described in
-[SECURITY.md](SECURITY.md).
 
 ## Good to know
 
-AyraGram is not made or endorsed by Telegram. Some features, such as ghost mode
-and keeping deleted messages, are not in the official apps and may go against
-Telegram's [API terms](https://core.telegram.org/api/terms). Use them at your own risk.
+AyraGram is not made or endorsed by Telegram. Some features, such as ghost mode,
+keeping deleted messages and hiding ads, are not in the official apps and may go
+against Telegram's [API terms](https://core.telegram.org/api/terms). Use them at your
+own risk.
 
 ## Licence
 

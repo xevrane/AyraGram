@@ -1,0 +1,166 @@
+# Features
+
+Most extra settings are in **Settings > AyraGram Preferences**.
+
+- [New in AyraGram](#new-in-ayragram)
+- [Ghost mode](#ghost-mode)
+- [Message history](#message-history)
+- [Message filters](#message-filters)
+- [Other tools](#other-tools)
+- [Look settings](#look-settings)
+
+## New in AyraGram
+
+### Quick jump
+
+Press `Ctrl + Space` anywhere in the app and start typing. It finds chats, settings
+and actions, such as switching to dark mode, muting the open chat or making a group.
+Before you type, it shows your recent chats. Use the arrow keys and `Enter`, or `Esc`
+to close it.
+
+### Catch me up
+
+A bar appears at the top of a chat with 20 or more new messages. Press **Catch me up**
+to see the important parts first:
+
+- replies to you and mentions
+- polls, and whether you voted
+- the most liked messages
+- photos, links and files
+
+It looks at up to 500 new messages. Opening it does not mark anything as read. The
+messages are sorted on your computer, without an AI service.
+
+### Waiting for you
+
+A list of people who wrote last and did not get an answer in the last 30 days. You can
+reply from the list, choose **No reply needed**, or use **Mark all as read**. Open it
+with **Waiting** next to your folders or in the side menu. It only covers private chats
+with people, not groups or bots.
+
+### Snooze
+
+Right-click a chat and choose **Snooze**. Pick tonight, in 3 hours, tomorrow, Monday or
+your own time. The chat leaves your list and comes back to the top by itself. To see or
+bring back snoozed chats, open **Snoozed** next to your folders or in the side menu. It
+is there while you have snoozed chats. Unpin a pinned chat first.
+
+Snoozes and the waiting list are kept on this computer only.
+
+### Two chats side by side
+
+Drag a chat from the list to the side of the window, or right-click it and choose
+**Open on the Side**. Both chats work fully, and you can drag the line between them.
+
+### Organised Saved Messages
+
+Saved Messages has tabs for photos, links, files, voice, notes and music, sorted by
+date. The search looks through everything you saved. The normal chat is still there as
+the first tab.
+
+### Chat Lock
+
+Right-click a chat and choose **Lock Chat**, then choose a 4-digit PIN. One PIN opens all
+your locked chats.
+
+- A locked chat shows as "Locked chat" in the list, in search and in notifications.
+- It hides again when you leave it, or after 5 minutes without using the computer.
+- Five wrong tries start a waiting time, which grows up to one hour.
+- Removing a lock asks for the PIN.
+- Forgot the PIN? Log out of the account and log in again. That removes its locks.
+
+Chat Lock works on this computer only, and it is **not encryption**. See
+[Known limits](../SECURITY.md#known-limits).
+
+### Player
+
+The player for voice messages and music shows a waveform and the queue. You can change
+the speed (1x, 1.25x, 1.5x, 2x) and the volume, and skip 5 seconds. Music can repeat or
+play in a different order.
+
+**Show text** turns a voice message into text. Telegram does this, so its limits for
+accounts without Premium apply, unless voice recognition on your device is available
+and turned on.
+
+### Calls and group calls
+
+Calls, video calls and group calls have a new look. The shape around a photo follows the
+voice of the person who speaks. A small bar keeps the call in reach while you chat.
+
+### Messages
+
+Point at a message to see small buttons for quick actions such as reply, forward, react
+and more. A deleted message falls apart into dust.
+
+### Look
+
+The login, chat list, chats, side menu, profile, settings, notifications and photo viewer
+are redesigned. The default is purple, in dark and light. A Telegram blue theme is in
+**Settings > Chat Settings**.
+
+### Speed and memory
+
+Scrolling, menus and page changes are smoother. When you have not used the app for a
+while, it gives unused memory back to Windows.
+
+## Ghost mode
+
+**AyraGram Preferences > AyraGram.** Turn it on from the side menu or the tray icon.
+
+- Don't Read Messages, Don't Read Stories, Don't Send Online, Don't Send Typing
+- Go Offline Automatically
+- Read on Interact: marks a chat as read when you answer or react
+- Schedule Messages: sends with a short delay so that you do not appear online
+- Send without Sound: never, in ghost mode, or always
+- An optional reminder before you open a story
+- The same settings for all accounts, or separate ones for each
+
+## Message history
+
+**AyraGram Preferences > AyraGram.** Off by default.
+
+- **Save Deleted Messages** keeps messages that somebody deletes after you got them.
+- **Save Edits History** keeps earlier versions. Right-click a message and choose
+  **History**.
+
+They are stored on your computer and are not encrypted. The app cannot bring back
+messages that were deleted before you turned this on.
+
+## Message filters
+
+**AyraGram Preferences > Filters.** Off by default.
+
+- Hide messages that match a rule, written as a regular expression
+- Use a rule in every chat or only in one, and exclude chats
+- Shadow ban: hide a person's messages without blocking them
+- Hide messages from people you blocked
+- Import and export filters through the clipboard, or a link on dpaste.com
+
+## Other tools
+
+- **Streamer mode** keeps the AyraGram window out of screen recordings and sharing.
+- **Message Shot** makes a picture of the messages you select, with a theme you choose.
+- **Translation Provider** lets you choose Telegram, Google, Yandex, Microsoft or your
+  system.
+- **Send confirmations** ask before you send a sticker, GIF, voice message or round video.
+- **Message details** show the date, views, file size, bitrate and more.
+- **IDs** of people and chats can be shown and copied.
+- **Account age** is a rough estimate, unless Telegram gives the real month.
+- **Disable Ads** hides sponsored messages. It is on by default.
+- **Disable Stories** and **Hide Reactions** for channels, groups or private chats.
+- **Read Message** marks a chat as read only up to the message you choose.
+- **Improve Link Previews** changes some links you send to sites with better previews.
+- **Filter Zalgo** cleans up names and texts that break the layout.
+- **Local Telegram Premium** only shows the star on your side. It does not unlock Premium.
+
+## Look settings
+
+**AyraGram Preferences > Appearance** and **Chats.**
+
+- Avatar corners from square to circle, and message bubble radius
+- Wider messages for large monitors, and no message tail
+- Your own monospace font
+- Icons or text for deleted and edited messages
+- Seconds in message times
+- Hide the All Chats tab, notification counters or the badge on the app icon
+- Choose what appears in the side menu, tray menu, message field and right-click menu
