@@ -2,7 +2,8 @@
 
 ## Supported versions
 
-Only the newest code on the `main` branch gets security fixes.
+Only the [newest release](https://github.com/Ansh-Vortex/AyraGram/releases/latest) and the newest
+code on the `main` branch get security fixes.
 
 ## Report a problem
 
@@ -18,7 +19,7 @@ Please include:
 
 - what an attacker could do
 - the steps to repeat it
-- the commit you built and your Windows version
+- your AyraGram version, or the commit you built, and your Windows version
 
 Never send your login code, `api_hash`, `tdata` folder or private chats.
 Anyone with your `tdata` folder may be able to use your account.
@@ -44,4 +45,5 @@ These are how the features work today, not bugs:
   files, and other devices on your account do not know about it.
 - **Kept deleted and edited messages are not encrypted.** They are stored in
   `tdata/ayradata.db` on your computer.
-- **There is no automatic update.** You have to build new versions yourself.
+- **There is no automatic update.** You have to install new
+  versions yourself.
