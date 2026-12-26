@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "api/api_send_progress.h"
 
+#include "ayra/ui/ayra_ghost.h"
 #include "apiwrap.h"
 #include "base/unixtime.h"
 #include "data/data_peer.h"
@@ -118,8 +119,7 @@ void SendProgressManager::send(const Key &key, int progress) {
 	}
 
 	// AyraGram sendUploadProgress
-	const auto &ghost = AyraSettings::ghost(_session);
-	if (!ghost.sendUploadProgress()) {
+	if (!Ayra::Ghost::SendTyping(key.history->peer)) {
 		DEBUG_LOG(("[AyraGram] Don't send upload progress"));
 		return;
 	}

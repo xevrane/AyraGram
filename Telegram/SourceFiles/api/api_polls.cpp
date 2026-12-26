@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "api/api_polls.h"
 
+#include "ayra/ui/ayra_ghost.h"
 #include "api/api_common.h"
 #include "api/api_sending.h"
 #include "api/api_statistics_data_deserialize.h"
@@ -349,7 +350,7 @@ void Polls::sendVotes(
 		}
 		_session->updates().applyUpdates(result);
 		const auto &ghost = AyraSettings::ghost(_session);
-		if (!ghost.sendReadMessages() && ghost.markReadAfterAction()) {
+		if (!Ayra::Ghost::SendRead(peer) && ghost.markReadAfterAction()) {
 			if (const auto item = _session->data().message(itemId)) {
 				readHistory(item);
 			}

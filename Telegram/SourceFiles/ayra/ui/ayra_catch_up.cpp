@@ -1,6 +1,7 @@
 // AyraGram: what happened in a chat while you were away.
 #include "ayra/ui/ayra_catch_up.h"
 
+#include "ayra/ayra_features.h"
 #include "ayra/ui/ayra_list.h"
 #include "ayra/ui/ayra_message_kind.h"
 #include "base/unixtime.h"
@@ -748,7 +749,8 @@ private:
 } // namespace
 
 bool Needed(not_null<History*> history) {
-	return !history->peer->isSelf()
+	return Features::Get().catchUp.current()
+		&& !history->peer->isSelf()
 		&& !history->isForum()
 		&& (history->unreadCount() >= kEnough);
 }

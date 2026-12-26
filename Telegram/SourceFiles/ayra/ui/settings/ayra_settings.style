@@ -17,6 +17,11 @@ centeredBoxLabelStyle: TextStyle(boxLabelStyle) {
     lineHeight: 0px;
 }
 
+ayraInfoSwitchAbout: FlatLabel(defaultSubTextLabel) {
+	minWidth: 100px;
+	align: align(topleft);
+}
+
 centeredBoxLabel: FlatLabel(defaultFlatLabel) {
 	minWidth: 256px;
 	align: align(center);

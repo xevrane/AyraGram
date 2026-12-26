@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "history/view/history_view_list_widget.h"
 
+#include "ayra/ayra_features.h"
 #include "api/api_views.h"
 #include "api/api_who_reacted.h"
 #include "apiwrap.h"
@@ -6815,6 +6816,7 @@ void ListWidget::updateMessageActions(Element *view) {
 		|| view->isHidden()
 		|| _mouseAction == MouseAction::Dragging
 		|| _mouseAction == MouseAction::Selecting
+		|| !Ayra::Features::Get().messageButtons.current()
 		|| inSelectionMode().inSelectionMode) {
 		_messageActions->hideNow();
 		return;

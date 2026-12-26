@@ -118,21 +118,53 @@ are redesigned. The default is purple, in dark and light. A Telegram blue theme 
 Scrolling, menus and page changes are smoother. When you have not used the app for a
 while, it gives unused memory back to Windows.
 
+### Settings of your own
+
+- **AyraGram Features** turns quick jump, Catch me up, Waiting for you, Snooze, the buttons
+  beside messages, slide to answer and the cat on or off.
+- **Quiet hours** stop sounds and pop-ups between two times you choose. Calls still ring.
+- **Appearance** has six app icons, the strength of the background glow, the speed of
+  animations and a compact chat list.
+- **Other > Backup** saves your AyraGram settings to a file and loads them on another
+  computer. The file has no messages, accounts or PIN. It can have the IDs of chats with
+  their own ghost rules, so keep it to yourself.
+- **About AyraGram** shows the version, what is new and the keyboard shortcuts.
+
 ## Ghost mode
 
-**AyraGram Preferences > AyraGram.** Turn it on from the side menu or the tray icon.
+**AyraGram Preferences > Ghost Mode.** Press `Ctrl + Shift + G` to turn full ghost on or
+off, or use the side menu or the tray icon.
 
-- Don't Read Messages, Don't Read Stories, Don't Send Online, Don't Send Typing
-- Go Offline Automatically
-- Read on Interact: marks a chat as read when you answer or react
-- Schedule Messages: sends with a short delay so that you do not appear online
-- Send without Sound: never, in ghost mode, or always
-- An optional reminder before you open a story
-- The same settings for all accounts, or separate ones for each
+| Mode | What it hides |
+| --- | --- |
+| Off | Nothing |
+| Quiet | That you read messages and that you are typing |
+| Full ghost | Reading, typing, stories and being online |
+| My own mix | What you choose with the switches |
+
+- **One chat.** Right-click a chat and choose **Ghost Mode** to always or never hide there.
+  The small ghost at the top of a chat is purple when you are hidden. Click it to switch.
+- **Timer.** Full ghost for an hour, four hours, until tomorrow or a time you pick, or every
+  day at set hours. Your earlier choice comes back afterwards.
+- **Warning.** Before you reply in ghost mode, the app tells you if the reply would show that
+  you read the chat or are online.
+- **Read but not told.** A list of the chats you read secretly. Click one to send the read
+  tick. It has people and groups of up to 100 members, and keeps 200 chats for 30 days.
+- **Locks.** The small lock keeps a switch as it is when ghost mode turns on or off.
+- **When you send.** Send the read tick when you reply, send about 12 seconds later so you
+  do not appear online, or send without sound.
+- **Stories.** An optional reminder before you open a story.
+- The same settings for all accounts, or separate ones for each.
+
+What it cannot do:
+
+- Reading a chat on your phone or in another app still sends the read tick.
+- Being online is the same for everyone, so it cannot be hidden from only one person.
+- The timer works while AyraGram is running.
 
 ## Message history
 
-**AyraGram Preferences > AyraGram.** Off by default.
+**AyraGram Preferences > AyraGram Features.** Off by default.
 
 - **Save Deleted Messages** keeps messages that somebody deletes after you got them.
 - **Save Edits History** keeps earlier versions. Right-click a message and choose

@@ -1,6 +1,7 @@
 // AyraGram: the look of the call screen.
 #include "ayra/ui/ayra_call.h"
 
+#include "ayra/ayra_features.h"
 #include "ayra/ui/ayra_tint.h"
 #include "data/data_changes.h"
 #include "data/data_peer.h"
@@ -777,6 +778,11 @@ public:
 		_compact = compact;
 		update();
 	}
+	// Without the round button in the middle: two usual big buttons.
+	void setWide(bool wide) {
+		_wide = wide;
+		update();
+	}
 	[[nodiscard]] int countWidth(int available) const {
 		return _compact
 			? std::min(I(56), available)
@@ -791,6 +797,30 @@ private:
 		auto hq = PainterHighQualityEnabler(p);
 		const auto look = CallLookFor(false);
 		const auto over = _over.value(isOver() ? 1. : 0.);
+		if (_wide) {
+			const auto fg = _isAccept ? look.onAccent : QColor(255, 255, 255);
+			p.setPen(Qt::NoPen);
+			p.setBrush(_isAccept ? look.accent : look.red);
+			p.setOpacity(1. - .12 * over);
+			p.drawRoundedRect(rect(), height() / 2., height() / 2.);
+			p.setOpacity(1.);
+			const auto text = NameFont()->width(_text);
+			const auto full = I(24) + I(10) + text;
+			const auto left = (width() - full) / 2;
+			PaintCallIcon(
+				p,
+				_isAccept ? CallIcon::Phone : CallIcon::HangUp,
+				QPointF(left + I(12), height() / 2.),
+				I(24),
+				fg);
+			p.setPen(fg);
+			p.setFont(NameFont());
+			p.drawText(
+				QRect(left + I(34), 0, text + I(10), height()),
+				_text,
+				QTextOption(Qt::AlignLeft | Qt::AlignVCenter));
+			return;
+		}
 		if (over > 0.) {
 			p.setPen(Qt::NoPen);
 			p.setBrush(Alpha(look.hover, over));
@@ -843,6 +873,7 @@ private:
 	const QString _text;
 	Ui::Animations::Simple _over;
 	bool _compact = false;
+	bool _wide = false;
 
 };
 
@@ -858,6 +889,16 @@ CallSlide::CallSlide(
 , _knob(Ui::CreateChild<Ui::RpWidget>(this)) {
 	_left->setClickedCallback([=] { _decline(); });
 	_right->setClickedCallback([=] { _accept(); });
+	Features::Get().slideAnswer.value() | rpl::on_next([=](bool slides) {
+		_slides = slides;
+		_knob->setVisible(slides);
+		_left->setWide(!slides);
+		_right->setWide(!slides);
+		if (!size().isEmpty()) {
+			placeSides();
+			update();
+		}
+	}, lifetime());
 	_knob->resize(I(64), I(64));
 	_knob->setCursor(style::cur_pointer);
 	_knob->paintRequest() | rpl::on_next([=] {
@@ -926,7 +967,18 @@ void CallSlide::placeKnob() {
 }
 
 void CallSlide::resizeEvent(QResizeEvent *e) {
+	placeSides();
+}
+
+void CallSlide::placeSides() {
 	const auto pad = I(10);
+	if (!_slides) {
+		const auto one = (width() - 3 * pad) / 2;
+		const auto high = height() - 2 * pad;
+		_left->setGeometry(pad, pad, one, high);
+		_right->setGeometry(width() - pad - one, pad, one, high);
+		return;
+	}
 	const auto available = range() - I(4);
 	const auto top = (height() - _knob->height()) / 2;
 	const auto side = _knob->height();
@@ -941,7 +993,7 @@ void CallSlide::paintEvent(QPaintEvent *e) {
 	auto p = QPainter(this);
 	const auto look = CallLookFor(false);
 	PaintCallGlass(p, QRectF(rect()), height() / 2., look);
-	if (!_compact) {
+	if (!_compact && _slides) {
 		const auto away = I(32) + I(20);
 		const auto middle = QRectF(rect()).center();
 		const auto delta = QPointF(away, 0);

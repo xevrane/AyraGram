@@ -1,6 +1,7 @@
 // AyraGram: go to any chat, setting or action from the keyboard.
 #include "ayra/ui/ayra_quick_jump.h"
 
+#include "ayra/ayra_features.h"
 #include "ayra/ui/ayra_catch_up.h"
 #include "ayra/ui/ayra_chat_lock.h"
 #include "ayra/ui/ayra_later.h"
@@ -146,6 +147,7 @@ void OpenPeer(Controller controller, not_null<PeerData*> peer) {
 	const auto peer = controller->activeChatCurrent().peer();
 	const auto history = peer ? owner->historyLoaded(peer) : nullptr;
 	if (history
+		&& Features::Get().catchUp.current()
 		&& !peer->isSelf()
 		&& !peer->isForum()
 		&& history->unreadCount() > 0) {
@@ -158,7 +160,7 @@ void OpenPeer(Controller controller, not_null<PeerData*> peer) {
 			true,
 		});
 	}
-	add({
+	if (Features::Get().waiting.current()) add({
 		&st::menuIconReply,
 		u"Waiting for you"_q,
 		u"People you did not answer yet"_q,
@@ -699,7 +701,9 @@ void Attach(not_null<Window::SessionController*> controller) {
 			&& !controller->window().locked();
 	}) | rpl::on_next([=](not_null<Shortcuts::Request*> request) {
 		using Command = Shortcuts::Command;
-		request->check(Command::QuickJump) && request->handle([=] {
+		Features::Get().quickJump.current()
+			&& request->check(Command::QuickJump)
+			&& request->handle([=] {
 			if (const auto box = state->box.get()) {
 				box->closeBox();
 			} else if (!controller->isLayerShown()) {

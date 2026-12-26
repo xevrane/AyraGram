@@ -2,6 +2,16 @@
     <qresource prefix="/gui">
         <file alias="art/ayra/default/app.png">../../art/ayra/default/app.png</file>
         <file alias="art/ayra/default/app_icon.ico">../../art/ayra/default/app_icon.ico</file>
+        <file alias="art/ayra/dark/app.png">../../art/ayra/dark/app.png</file>
+        <file alias="art/ayra/dark/app_icon.ico">../../art/ayra/dark/app_icon.ico</file>
+        <file alias="art/ayra/light/app.png">../../art/ayra/light/app.png</file>
+        <file alias="art/ayra/light/app_icon.ico">../../art/ayra/light/app_icon.ico</file>
+        <file alias="art/ayra/deep/app.png">../../art/ayra/deep/app.png</file>
+        <file alias="art/ayra/deep/app_icon.ico">../../art/ayra/deep/app_icon.ico</file>
+        <file alias="art/ayra/outline/app.png">../../art/ayra/outline/app.png</file>
+        <file alias="art/ayra/outline/app_icon.ico">../../art/ayra/outline/app_icon.ico</file>
+        <file alias="art/ayra/sleepy/app.png">../../art/ayra/sleepy/app.png</file>
+        <file alias="art/ayra/sleepy/app_icon.ico">../../art/ayra/sleepy/app_icon.ico</file>
         <file alias="icons/ayra/nocover.svg">../../icons/ayra/nocover.svg</file>
     </qresource>
 </RCC>

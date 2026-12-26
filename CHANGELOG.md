@@ -3,6 +3,31 @@
 This file lists what changed in AyraGram. Changes in the Telegram Desktop version it is
 based on are in [changelog.txt](changelog.txt).
 
+## Next version
+
+### Added
+
+- Ghost Mode has its own page, with a short explanation under every switch
+- Three easy ghost modes (Off, Quiet, Full ghost) and your own mix
+- Ghost rules for single chats: always hidden, never hidden, or the same as other chats
+- A ghost button at the top of a chat
+- A ghost timer, for a while or every day
+- A warning before a reply shows that you read the chat or are online
+- "Read but not told": the chats you read secretly, with a button to send the read tick
+- `Ctrl + Shift + G` turns full ghost on or off
+- AyraGram Features: turn each of our features on or off
+- Six styles of the app icon
+- Background glow, animation speed and a compact chat list
+- Quiet hours without notifications
+- Save your AyraGram settings to a file and load them on another computer
+- About AyraGram
+
+### Changed
+
+- A lock button replaces the hidden Shift-click in the ghost settings
+- Saving deleted and edited messages, Local Premium and Disable Ads are now in
+  **AyraGram Features**
+
 ## First public version (26 December 2026)
 
 Based on Telegram Desktop 7.5.1.

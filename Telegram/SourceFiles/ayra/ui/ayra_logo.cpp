@@ -6,6 +6,7 @@
 // Copyright @Radolyn, 2026
 #include "ayra/ui/ayra_logo.h"
 
+#include "ayra/ayra_features.h"
 #include "ayra/ayra_settings.h"
 #include "ui/rect.h"
 
@@ -22,7 +23,12 @@ constexpr auto kLogoPadding = 12;
 QImage LastLoaded;
 QImage LastLoadedPad;
 
+[[nodiscard]] QString CurrentIcon() {
+	return Ayra::Features::Get().icon.current();
+}
+
 [[nodiscard]] QImage CreateImage(
+		const QString &name,
 		const QSize resultImageSize,
 		const int padding = 0) {
 	const auto iconSize = resultImageSize.shrunkBy(
@@ -33,7 +39,7 @@ QImage LastLoadedPad;
 		iconSize.width(),
 		iconSize.height());
 
-	const auto pngPath = u":/gui/art/ayra/default/app.png"_q;
+	const auto pngPath = u":/gui/art/ayra/"_q + name + u"/app.png"_q;
 	if (QFile::exists(pngPath)) {
 		const auto loaded = QImage(pngPath).scaled(
 			iconSize * style::DevicePixelRatio(),
@@ -55,15 +61,18 @@ QImage LastLoadedPad;
 
 void LoadIcons() {
 	if (LastLoaded.isNull()) {
-		LastLoaded = CreateImage(Size(kLogoSize));
-		LastLoadedPad = CreateImage(Size(kLogoSize), kLogoPadding);
+		LastLoaded = CreateImage(CurrentIcon(), Size(kLogoSize));
+		LastLoadedPad = CreateImage(
+			CurrentIcon(),
+			Size(kLogoSize),
+			kLogoPadding);
 	}
 }
 
 } // namespace
 
 QString appIcoPath() {
-	return cWorkingDir() + u"tdata/AyraGram-default.ico"_q;
+	return cWorkingDir() + u"tdata/AyraGram-"_q + CurrentIcon() + u".ico"_q;
 }
 
 void loadAppIco() {
@@ -75,7 +84,17 @@ void loadAppIco() {
 		f.remove();
 	}
 	f.close();
-	QFile::copy(u":/gui/art/ayra/default/app_icon.ico"_q, iconPath);
+	QFile::copy(
+		u":/gui/art/ayra/"_q + CurrentIcon() + u"/app_icon.ico"_q,
+		iconPath);
+}
+
+void reloadLogo() {
+	LastLoaded = LastLoadedPad = QImage();
+}
+
+QImage logoPreview(const QString &name, int size) {
+	return CreateImage(name, Size(size));
 }
 
 QImage currentAppLogo() {

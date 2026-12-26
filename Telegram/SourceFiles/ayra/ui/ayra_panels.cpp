@@ -1,6 +1,7 @@
 // AyraGram: parts of the side menu and of the two-sided Settings.
 #include "ayra/ui/ayra_panels.h"
 
+#include "ayra/ayra_features.h"
 #include "ayra/ui/ayra_empty_chat.h"
 #include "ayra/ui/ayra_tint.h"
 #include "data/data_peer.h"
@@ -322,7 +323,9 @@ void PhotoGlow::paint(
 		_image.setDevicePixelRatio(ratio);
 	}
 	const auto was = p.opacity();
-	p.setOpacity(was * (Dark() ? .5 : .4));
+	p.setOpacity(std::min(
+		was * (Dark() ? .5 : .4) * Features::Glow(),
+		1.));
 	p.drawImage(center - QPoint(size / 2, size / 2), _image);
 	p.setOpacity(was);
 }

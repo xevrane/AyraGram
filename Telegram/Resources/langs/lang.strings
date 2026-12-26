@@ -9824,7 +9824,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "ayra_DisableGhostMode" = "Disable Ghost";
 "ayra_EnableGhostModeTray" = "Enable Ghost Mode";
 "ayra_DisableGhostModeTray" = "Disable Ghost Mode";
-"ayra_GhostModeGlobalSettings" = "Global Settings";
+"ayra_GhostModeGlobalSettings" = "All accounts";
 "ayra_GhostModeSwitchedToGlobalSettings" = "Switched to same settings for all accounts.";
 "ayra_GhostModeSwitchedToIndividualSettings" = "Switched to individual settings for each account.";
 "ayra_StreamerModeToggle" = "Streamer Mode";

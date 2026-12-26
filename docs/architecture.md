@@ -29,6 +29,10 @@ These are in `Telegram/SourceFiles/ayra`.
 | --- | --- |
 | `ayra_settings` | All extra settings, saved in `tdata/ayra_settings.json` |
 | `data/ayra_database` | Saved deleted and edited messages |
+| `ayra_features` | Switches of our own features, saved in `tdata/ayra_features.json` |
+| `ui/ayra_ghost` | Ghost mode: rules for chats, modes, timers and warnings |
+| `ui/ayra_backup` | Saves and loads the settings file |
+| `ui/ayra_icon_picker` | The app icon chooser |
 | `ui/ayra_quick_jump` | Quick jump |
 | `ui/ayra_catch_up` | Catch me up |
 | `ui/ayra_later` | Snooze and Waiting for you |

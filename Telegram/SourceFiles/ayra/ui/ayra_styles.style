@@ -54,6 +54,13 @@ topBarRecentActions: IconButton {
 	}
 }
 
+topBarGhost: IconButton(topBarAdmins) {
+	icon: icon {{ "ayra/ghost", menuIconFg }};
+	iconOver: icon {{ "ayra/ghost", menuIconFgOver }};
+	iconPosition: point(8px, 15px);
+}
+topBarGhostActive: icon {{ "ayra/ghost", windowActiveTextFg }};
+
 unreadPillPadding: 12px;
 
 infoProfileLabeledButtonRegistrationDate: IconButton(defaultIconButton) {

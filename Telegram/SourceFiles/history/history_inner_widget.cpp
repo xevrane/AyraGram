@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "history/history_inner_widget.h"
 
+#include "ayra/ayra_features.h"
 #include "api/api_attached_stickers.h"
 #include "api/api_polls.h"
 #include "api/api_stickers_creator.h"
@@ -6564,6 +6565,7 @@ void HistoryInner::updateMessageActions(Element *view) {
 		|| view->isHidden()
 		|| _mouseAction == MouseAction::Dragging
 		|| _mouseAction == MouseAction::Selecting
+		|| !Ayra::Features::Get().messageButtons.current()
 		|| inSelectionMode().inSelectionMode) {
 		_messageActions->hideNow();
 		return;

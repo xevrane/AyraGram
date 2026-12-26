@@ -67,6 +67,7 @@ private:
 
 	QImage _glowFrom;
 	QImage _glow;
+	int _glowStrength = -1;
 
 	rpl::event_stream<> _updates;
 	rpl::lifetime _peerLifetime;

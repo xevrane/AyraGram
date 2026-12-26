@@ -14,6 +14,7 @@ namespace anim {
 namespace {
 
 rpl::variable<bool> AnimationsDisabled = false;
+float64 DurationScaleValue = 1.;
 int SlowMultiplierMinusOne/* = 0*/;
 
 } // namespace
@@ -148,6 +149,16 @@ void SetSlowMultiplier(int multiplier) {
 	Expects(multiplier > 0);
 
 	SlowMultiplierMinusOne = multiplier - 1;
+}
+
+float64 DurationScale() {
+	return DurationScaleValue;
+}
+
+void SetDurationScale(float64 scale) {
+	Expects(scale > 0.);
+
+	DurationScaleValue = scale;
 }
 
 void DrawStaticLoading(

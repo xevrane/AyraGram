@@ -11,6 +11,7 @@
 #include "ayra/ui/settings/settings_ayra_utils.h"
 #include "ayra/ui/settings/settings_main.h"
 #include "ayra/ayra_settings.h"
+#include "ayra/ui/ayra_backup.h"
 #include "boxes/abstract_box.h"
 #include "core/application.h"
 #include "lang/lang_text_entity.h"
@@ -94,6 +95,33 @@ void BuildOtherThings(SectionBuilder &builder) {
 	builder.addSkip();
 }
 
+void BuildBackup(SectionBuilder &builder) {
+	const auto controller = builder.controller();
+
+	builder.addDivider();
+	builder.addSkip();
+	builder.addSubsectionTitle(rpl::single(u"Backup"_q));
+	builder.addButton({
+		.id = u"ayra/backupSave"_q,
+		.title = rpl::single(u"Save settings to a file"_q),
+		.icon = { &st::menuIconDownload },
+		.onClick = [=] { Ayra::Backup::SaveToFile(controller); },
+		.keywords = { u"export"_q, u"backup"_q },
+	});
+	builder.addButton({
+		.id = u"ayra/backupLoad"_q,
+		.title = rpl::single(u"Load settings from a file"_q),
+		.icon = { &st::menuIconRestore },
+		.onClick = [=] { Ayra::Backup::LoadFromFile(controller); },
+		.keywords = { u"import"_q, u"backup"_q, u"restore"_q },
+	});
+	builder.addSkip();
+	builder.addDividerText(rpl::single(
+		u"Moves your AyraGram settings to another computer. The file has no"
+			" messages, accounts or PIN, but it can have the IDs of chats"
+			" with their own rules, so keep it to yourself."_q));
+}
+
 const auto kMeta = BuildHelper({
 	.id = AyraOther::Id(),
 	.parentId = AyraMain::Id(),
@@ -106,6 +134,7 @@ const auto kMeta = BuildHelper({
 	builder.addSubsectionTitle(tr::ayra_CategoryOther());
 	BuildReduceNetworkActivity(builder, ayra);
 	BuildOtherThings(builder);
+	BuildBackup(builder);
 });
 
 } // namespace

@@ -145,6 +145,8 @@ set(ayragram_files
         ayra/ayra_url_handlers.h
         ayra/ayra_state.cpp
         ayra/ayra_state.h
+        ayra/ayra_features.cpp
+        ayra/ayra_features.h
         ayra/ayra_settings.cpp
         ayra/ayra_settings.h
         ayra/ayra_infra.cpp
@@ -174,6 +176,12 @@ set(ayragram_files
         ayra/ui/ayra_notify.h
         ayra/ui/ayra_chat_lock.cpp
         ayra/ui/ayra_chat_lock.h
+        ayra/ui/ayra_ghost.cpp
+        ayra/ui/ayra_ghost.h
+        ayra/ui/ayra_backup.cpp
+        ayra/ui/ayra_backup.h
+        ayra/ui/ayra_icon_picker.cpp
+        ayra/ui/ayra_icon_picker.h
         ayra/ui/ayra_later.cpp
         ayra/ui/ayra_later.h
         ayra/ui/ayra_list.cpp
@@ -221,6 +229,12 @@ set(ayragram_files
         ayra/ui/settings/settings_chats.h
         ayra/ui/settings/settings_general.cpp
         ayra/ui/settings/settings_general.h
+        ayra/ui/settings/ayra_info_switch.cpp
+        ayra/ui/settings/ayra_info_switch.h
+        ayra/ui/settings/settings_about.cpp
+        ayra/ui/settings/settings_about.h
+        ayra/ui/settings/settings_features.cpp
+        ayra/ui/settings/settings_features.h
         ayra/ui/settings/settings_ayra.cpp
         ayra/ui/settings/settings_ayra.h
         ayra/ui/settings/settings_filters.cpp

@@ -6,6 +6,7 @@
 // Copyright @Radolyn, 2026
 #include "ayra/ui/context_menu/context_menu.h"
 
+#include "ayra/ui/ayra_ghost.h"
 #include "api/api_sending.h"
 #include "apiwrap.h"
 #include "ayra/data/messages_storage.h"
@@ -1054,8 +1055,7 @@ void AddReadUntilAction(not_null<Ui::PopupMenu*> menu, HistoryItem *item) {
 		return;
 	}
 
-	const auto &ghost = AyraSettings::ghost(&readItem->history()->session());
-	if (ghost.sendReadMessages()) {
+	if (Ayra::Ghost::SendRead(readItem->history()->peer)) {
 		return;
 	}
 

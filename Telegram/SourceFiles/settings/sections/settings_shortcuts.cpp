@@ -69,6 +69,7 @@ struct Labeled {
 		separator,
 		{ C::Search, tr::lng_shortcuts_search() },
 		{ C::QuickJump, rpl::single(u"Quick jump"_q) },
+		{ C::ToggleGhost, rpl::single(u"Ghost mode on or off"_q) },
 		separator,
 		{ C::ChatPrevious, tr::lng_shortcuts_chat_previous() },
 		{ C::ChatNext, tr::lng_shortcuts_chat_next() },

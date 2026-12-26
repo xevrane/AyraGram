@@ -6,6 +6,8 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "window/window_peer_menu.h"
+#include "ayra/ayra_features.h"
+#include "ayra/ui/ayra_ghost.h"
 #include "ayra/ui/ayra_chat_lock.h"
 #include "ayra/ui/ayra_later.h"
 
@@ -325,6 +327,7 @@ private:
 	void addTogglePin();
 	void addChatLock();
 	void addSnooze();
+	void addGhost();
 	void addOpenOnSide();
 	void fillLockedChatActions();
 	void addToggleMuteSubmenu(bool addSeparator);
@@ -1769,10 +1772,19 @@ void Filler::addSendMoney() {
 void Filler::addSnooze() {
 	if (!_peer || _topic || _sublist || _peer->isSelf()) {
 		return;
+	} else if (!Ayra::Features::Get().snooze.current()
+		&& !Ayra::Later::Snoozed(_peer)) {
+		return;
 	}
 	const auto history = _peer->owner().history(_peer);
 	if (Ayra::Later::Snoozed(_peer) || history->shouldBeInChatList()) {
 		Ayra::Later::FillSnoozeMenu(_controller, history, _addAction);
+	}
+}
+
+void Filler::addGhost() {
+	if (_peer && !_topic && !_sublist && Ayra::Ghost::Suits(_peer)) {
+		Ayra::Ghost::FillChatMenu(_controller, _peer, _addAction);
 	}
 }
 
@@ -2040,6 +2052,7 @@ void Filler::fillContextMenuActions() {
 	addToggleMuteSubmenu(false);
 	addToggleUnreadMark();
 	addSnooze();
+	addGhost();
 	addChatLock();
 	addToggleTopicClosed();
 	addToggleFolder();
@@ -2074,6 +2087,7 @@ void Filler::fillSearchResultMenuActions() {
 void Filler::fillHistoryActions() {
 	addToggleMuteSubmenu(true);
 	addSnooze();
+	addGhost();
 	addChatLock();
 	AyraUi::AddAyraGramActions(_peer, _thread, _controller, _addAction);
 	addCreateTopic();

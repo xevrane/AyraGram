@@ -364,6 +364,11 @@ void SetDisabled(bool disabled);
 int SlowMultiplier();
 void SetSlowMultiplier(int multiplier); // 1 - default, 10 - slow x10.
 
+// AyraGram: how long the usual animations are, 1. - default, .5 - twice
+// as fast.
+float64 DurationScale();
+void SetDurationScale(float64 scale);
+
 void DrawStaticLoading(
 	QPainter &p,
 	QRectF rect,

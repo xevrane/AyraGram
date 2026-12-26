@@ -210,9 +210,18 @@ void AyraSectionBuilder::addSlider(SliderArgs &&args) {
 				}
 			}
 
-			const auto labelWidth = args.showTitle
-				? st::settingsScaleLabel.style.font->width(u"8%%%"_q)
-				: 0;
+			const auto &labelFont = st::settingsScaleLabel.style.font;
+			auto labelWidth = args.showTitle ? labelFont->width(u"8%%%"_q) : 0;
+			if (args.showTitle && args.formatLabel) {
+				for (auto i = 0; i != args.steps; ++i) {
+					const auto value = args.indexToValue
+						? args.indexToValue(i)
+						: i;
+					labelWidth = std::max(
+						labelWidth,
+						labelFont->width(args.formatLabel(value) + ' '));
+				}
+			}
 			auto sliderWithLabel = MakeSliderWithLabel(
 				container,
 				st::autoDownloadLimitSlider,

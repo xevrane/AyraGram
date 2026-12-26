@@ -6,6 +6,7 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "main/main_account.h"
+#include "ayra/ui/ayra_ghost.h"
 #include "ayra/ui/ayra_chat_lock.h"
 
 #include "api/api_updates.h"
@@ -558,6 +559,7 @@ void Account::loggedOut() {
 	Media::Player::mixer()->stopAndClear();
 	if (const auto session = maybeSession()) {
 		Ayra::ChatLock::AccountLoggedOut(session->userId().bare);
+		Ayra::Ghost::AccountLoggedOut(session->userId().bare);
 	}
 	destroySession(DestroyReason::LoggedOut);
 	Tgw::EraseStorage(this);

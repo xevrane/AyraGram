@@ -186,6 +186,7 @@ using KeysMap = base::flat_map<QKeySequence, base::flat_set<Command>>;
 			{ caps(Command::Quit), tr::lng_shortcuts_quit(tr::now) },
 			{ caps(Command::Search), tr::lng_shortcuts_search(tr::now) },
 			{ caps(Command::QuickJump), u"Quick jump"_q },
+			{ caps(Command::ToggleGhost), u"Ghost mode on or off"_q },
 			{
 				caps(Command::ShowContacts),
 				tr::lng_shortcuts_contacts(tr::now),

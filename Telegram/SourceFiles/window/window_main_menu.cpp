@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "window/window_main_menu.h"
 
+#include "ayra/ayra_features.h"
+#include "ayra/ui/ayra_ghost.h"
 #include "ayra/ui/ayra_later.h"
 #include "ayra/ui/ayra_quick_jump.h"
 
@@ -374,6 +376,9 @@ MainMenu::MainMenu(
 		cat->move(
 			size.width() - cat->width() - st::mainMenuFooterLeft / 2,
 			size.height() - cat->height());
+	}, cat->lifetime());
+	Ayra::Features::Get().cat.value() | rpl::on_next([=](bool shown) {
+		cat->setVisible(shown);
 	}, cat->lifetime());
 
 	_nightThemeSwitch.setCallback([this] {
@@ -780,14 +785,9 @@ void MainMenu::setupMenu() {
 				tr::ayra_LReadMessages(),
 				{ &st::ayraLReadMenuIcon }
 			)->setClickedCallback([=] {
-				auto &ghost = AyraSettings::ghost(&controller->session());
-				const auto prev = ghost.sendReadMessages();
-				ghost.setSendReadMessages(false);
-
+				const auto onlyHere = Ayra::Ghost::OnlyHere();
 				const auto chats = controller->session().data().chatsList();
 				MarkAsReadChatList(chats);
-
-				ghost.setSendReadMessages(prev);
 			});
 		}
 
@@ -847,6 +847,7 @@ void MainMenu::setupMenu() {
 			controller->openNews();
 			controller->removeLayerBlackout();
 		});
+		if (Ayra::Features::Get().quickJump.current())
 		addAction(
 			rpl::single(u"Quick Jump"_q),
 			{ &st::menuIconSearch }
@@ -854,6 +855,7 @@ void MainMenu::setupMenu() {
 			controller->window().hideSettingsAndLayer();
 			Ayra::QuickJump::Show(controller);
 		});
+		if (Ayra::Features::Get().waiting.current())
 		addAction(
 			rpl::single(u"Waiting for You"_q),
 			{ &st::menuIconReply }
@@ -876,6 +878,22 @@ void MainMenu::setupMenu() {
 		snoozed->entity()->setClickedCallback([=] {
 			controller->window().hideSettingsAndLayer();
 			Ayra::Later::ShowSnoozed(controller);
+		});
+		const auto untold = _menu->add(
+			object_ptr<Ui::SlideWrap<Ui::SettingsButton>>(
+				_menu,
+				CreateButtonWithIcon(
+					_menu,
+					rpl::single(u"Read but Not Told"_q),
+					st::mainMenuButton,
+					{ &st::ayraGhostIcon })));
+		untold->toggleOn(Ayra::Ghost::UntoldCount(
+			&controller->session()
+		) | rpl::map(rpl::mappers::_1 > 0));
+		untold->finishAnimating();
+		untold->entity()->setClickedCallback([=] {
+			controller->window().hideSettingsAndLayer();
+			Ayra::Ghost::ShowUntold(controller);
 		});
 	} else {
 		addAction(

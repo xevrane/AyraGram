@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "history/history_widget.h"
 
+#include "ayra/ui/ayra_ghost.h"
 #include "ayra/ui/ayra_chat_bar.h"
 #include "ayra/ui/ayra_compose_box.h"
 #include "ayra/ui/ayra_empty_chat.h"
@@ -6849,6 +6850,17 @@ bool HistoryWidget::checkSendPayment(
 		int messagesCount,
 		Api::SendOptions options,
 		Fn<void(int)> withPaymentApproved) {
+	if (_peer
+		&& withPaymentApproved
+		&& Ayra::Ghost::WarnBeforeSend(
+			controller(),
+			_peer,
+			options,
+			crl::guard(this, [=] {
+				withPaymentApproved(options.starsApproved);
+			}))) {
+		return false;
+	}
 	return _peer
 		&& _sendPayment.check(
 			controller(),
