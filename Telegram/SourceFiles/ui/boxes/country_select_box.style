@@ -1,0 +1,25 @@
+/*
+This file is part of Telegram Desktop,
+the official desktop application for the Telegram messaging service.
+
+For license and copyright information please follow this link:
+https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+*/
+using "boxes/boxes.style";
+
+countryRowHeight: 48px;
+countryRowNameFont: semiboldFont;
+countryRowNameFg: boxTextFg;
+countryRowPadding: margins(66px, 15px, 8px, 0px);
+countryRowFlagLeft: 22px;
+countryRowFlagSize: 32px;
+countryRowCodeFont: font(fsize);
+countryRowBg: windowBg;
+countryRowBgOver: windowBgOver;
+countryRowCodeFg: windowSubTextFg;
+countryRowCodeFgOver: windowSubTextFgOver;
+countriesSkip: 12px;
+countriesScroll: ScrollArea(boxScroll) {
+	deltat: 9px;
+	deltab: 3px;
+}

@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=com.ayragram.desktop
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/AyraGram
