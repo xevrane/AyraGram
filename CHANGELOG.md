@@ -16,8 +16,12 @@ Based on Telegram Desktop 7.5.1.
 - Two chats side by side
 - Organised Saved Messages with one search
 - Chat Lock with a PIN
-- A new player for voice messages and music, with voice to text
-- Quick buttons beside messages
+- A new player for voice messages and music, with the text of voice messages
+- Slideshow, mirror, flip and repeat in the viewer, and a page with all its keys
+- Slide to answer, voice glow and a small bar for calls
+- Speech bubbles, a moving stage and an Allow button in group calls
+- A heart, Reply and Forward beside messages
+- Country flags on the login page
 - A Telegram blue theme
 
 ### Changed
@@ -25,8 +29,16 @@ Based on Telegram Desktop 7.5.1.
 - New name, logo and purple design, in dark and light
 - Redesigned login, chat list, chats, menus, profile, settings, notifications, calls,
   group calls and photo viewer
-- Smoother scrolling and animations, and lower memory use when idle
+- Voice messages are turned into text on your computer by default
+- Smoother scrolling and animations that follow your screen's refresh rate
+- Lower memory use, also after you close the photo viewer
+- Saving deleted and edited messages is off until you turn it on
 - Account age is now estimated on your computer, without asking a bot
+
+### Fixed
+
+- Memory filled up while the window was covered or the screen was off
+- A white flash when a photo was opened for the first time
 
 ### Removed
 

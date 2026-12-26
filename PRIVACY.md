@@ -21,6 +21,9 @@ AyraGram keeps its data in the `tdata` folder.
 
 ## What goes to other services
 
+Voice messages are turned into text on your computer where your language is supported.
+Otherwise, or if you choose cloud transcription with Telegram Premium, Telegram does it.
+
 Your messages, calls and files go through Telegram, as in any Telegram app. AyraGram only
 contacts these other services for these features:
 
