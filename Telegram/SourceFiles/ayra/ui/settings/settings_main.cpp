@@ -7,9 +7,11 @@
 #include "ayra/ui/settings/settings_main.h"
 
 #include "lang_auto.h"
+#include "ayra/ui/settings/settings_about.h"
 #include "ayra/ui/settings/settings_appearance.h"
 #include "ayra/ui/settings/settings_ayra.h"
 #include "ayra/ui/settings/settings_chats.h"
+#include "ayra/ui/settings/settings_features.h"
 #include "ayra/ui/settings/settings_filters.h"
 #include "ayra/ui/settings/settings_general.h"
 #include "ayra/ui/settings/settings_other.h"
@@ -26,6 +28,7 @@
 #include "ui/painter.h"
 #include "window/window_session_controller.h"
 
+#include "styles/style_ayra_icons.h"
 #include "styles/style_ayra_settings.h"
 #include "styles/style_layers.h"
 #include "styles/style_menu_icons.h"
@@ -100,9 +103,14 @@ void BuildCategories(SectionBuilder &builder) {
 	builder.addSubsectionTitle(tr::ayra_CategoriesHeader());
 
 	builder.addSectionButton({
-		.title = rpl::single(u"AyraGram"_q),
+		.title = rpl::single(u"Ghost Mode"_q),
 		.targetSection = AyraGhost::Id(),
-		.icon = { &st::menuIconGroupReactions },
+		.icon = { &st::ayraGhostIcon },
+	});
+	builder.addSectionButton({
+		.title = rpl::single(u"AyraGram Features"_q),
+		.targetSection = AyraFeatures::Id(),
+		.icon = { &st::menuIconPremium },
 	});
 	builder.addSectionButton({
 		.title = tr::ayra_CategoryFilters(),
@@ -128,6 +136,11 @@ void BuildCategories(SectionBuilder &builder) {
 		.title = tr::ayra_CategoryOther(),
 		.targetSection = AyraOther::Id(),
 		.icon = { &st::menuIconFave },
+	});
+	builder.addSectionButton({
+		.title = rpl::single(u"About AyraGram"_q),
+		.targetSection = AyraAbout::Id(),
+		.icon = { &st::menuIconInfo },
 	});
 }
 

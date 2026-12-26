@@ -6,6 +6,7 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "window/window_session_controller.h"
+#include "ayra/ui/ayra_ghost.h"
 #include "ayra/ui/ayra_chat_lock.h"
 #include "ayra/ui/ayra_later.h"
 #include "ayra/ui/ayra_quick_jump.h"
@@ -1762,6 +1763,7 @@ SessionController::SessionController(
 	init();
 	Ayra::ChatLock::Attach(this);
 	Ayra::Later::Attach(this);
+	Ayra::Ghost::Attach(this);
 	Ayra::QuickJump::Attach(this);
 
 	// WHY: the window keeps a raw pointer to its root topic or sublist, and

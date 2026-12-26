@@ -6,6 +6,7 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "window/notifications_manager.h"
+#include "ayra/ayra_features.h"
 #include "ayra/ui/ayra_chat_lock.h"
 #include "ayra/ui/ayra_later.h"
 
@@ -409,7 +410,9 @@ System::SkipState System::computeSkipState(
 	const auto notifyBy = messageType
 		? item->specialNotificationPeer()
 		: notification.reactionOrVoteSender;
-	if (Core::Quitting() || Ayra::Later::Snoozed(thread->peer())) {
+	if (Core::Quitting()
+		|| Ayra::Later::Snoozed(thread->peer())
+		|| Ayra::Features::QuietNow()) {
 		return { SkipState::Skip };
 	} else if (!Core::App().settings().notifyFromAll()
 		&& &thread->session().account() != &Core::App().domain().active()) {

@@ -31,6 +31,7 @@ enum class Command {
 
 	Search,
 	QuickJump,
+	ToggleGhost,
 
 	ChatPrevious,
 	ChatNext,

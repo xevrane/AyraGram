@@ -11,6 +11,8 @@ namespace AyraAssets {
 void loadAppIco();
 [[nodiscard]] QString appIcoPath();
 
+void reloadLogo();
+[[nodiscard]] QImage logoPreview(const QString &name, int size);
 [[nodiscard]] QImage currentAppLogo();
 [[nodiscard]] QImage currentAppLogoPad();
 

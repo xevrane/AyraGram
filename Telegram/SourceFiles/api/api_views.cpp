@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "api/api_views.h"
 
+#include "ayra/ui/ayra_ghost.h"
 #include "apiwrap.h"
 #include "data/data_peer.h"
 #include "data/data_peer_id.h"
@@ -87,8 +88,6 @@ void ViewsManager::pollExtendedMedia(
 }
 
 void ViewsManager::viewsIncrement() {
-	const auto &ghost = AyraSettings::ghost(_session);
-
 	for (auto i = _toIncrement.begin(); i != _toIncrement.cend();) {
 		if (_incrementRequests.contains(i->first)) {
 			++i;
@@ -103,7 +102,7 @@ void ViewsManager::viewsIncrement() {
 		const auto requestId = _api.request(MTPmessages_GetMessagesViews(
 			i->first->input(),
 			MTP_vector<MTPint>(ids),
-			MTP_bool(ghost.sendReadMessages())
+			MTP_bool(Ayra::Ghost::SendRead(i->first))
 		)).done([=](
 				const MTPmessages_MessageViews &result,
 				mtpRequestId requestId) {

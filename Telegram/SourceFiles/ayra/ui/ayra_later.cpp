@@ -1,5 +1,6 @@
 // AyraGram: snoozed chats and the list of people who wait for a reply.
 #include "ayra/ui/ayra_later.h"
+#include "ayra/ayra_features.h"
 #include "ayra/ui/ayra_list.h"
 
 #include "api/api_common.h"
@@ -931,7 +932,7 @@ object_ptr<Ui::VerticalLayout> MakeRailButtons(
 			const QString &text,
 			Fn<void(QPainter&, QRectF)> icon,
 			rpl::producer<int> count,
-			bool always,
+			rpl::producer<bool> always,
 			Fn<void()> click) {
 		const auto wrap = raw->add(
 			object_ptr<Ui::SlideWrap<Ui::SideBarButton>>(
@@ -954,25 +955,30 @@ object_ptr<Ui::VerticalLayout> MakeRailButtons(
 			return true;
 		});
 		button->setClickedCallback(std::move(click));
-		wrap->toggle(always, anim::type::instant);
-		std::move(count) | rpl::on_next([=](int count) {
+		rpl::combine(
+			std::move(count),
+			std::move(always)
+		) | rpl::on_next([=](int count, bool shown) {
 			button->setBadge(
 				count ? QString::number(std::min(count, 99)) : QString(),
 				false);
-			wrap->toggle(always || count > 0, anim::type::normal);
+			wrap->toggle(shown, anim::type::normal);
 		}, button->lifetime());
+		wrap->finishAnimating();
 	};
 	add(
 		u"Waiting"_q,
 		PaintWaitingIcon,
 		WaitingCount(&controller->session()),
-		true,
+		Features::Get().waiting.value(),
 		[=] { ShowWaiting(controller); });
 	add(
 		u"Snoozed"_q,
 		PaintSnoozedIcon,
 		SnoozedCount(&controller->session()),
-		false,
+		SnoozedCount(
+			&controller->session()
+		) | rpl::map(rpl::mappers::_1 > 0),
 		[=] { ShowSnoozed(controller); });
 	return result;
 }

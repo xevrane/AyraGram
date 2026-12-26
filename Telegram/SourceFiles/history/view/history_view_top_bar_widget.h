@@ -264,6 +264,7 @@ private:
 	object_ptr<Ui::IconButton> _sideClose = { nullptr };
 	object_ptr<Ui::IconButton> _recentActions;
 	object_ptr<Ui::IconButton> _admins;
+	object_ptr<Ui::IconButton> _ghost;
 	base::unique_qptr<Ui::PopupMenu> _menu;
 	base::weak_qptr<Ui::IconButton> _menuButton;
 

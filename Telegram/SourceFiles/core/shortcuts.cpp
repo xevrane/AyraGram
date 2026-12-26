@@ -90,6 +90,7 @@ const auto CommandByName = base::flat_map<QString, Command>{
 
 	{ u"search"_q                        , Command::Search },
 	{ u"quick_jump"_q                    , Command::QuickJump },
+	{ u"toggle_ghost"_q                  , Command::ToggleGhost },
 
 	{ u"previous_chat"_q                 , Command::ChatPrevious },
 	{ u"next_chat"_q                     , Command::ChatNext },
@@ -539,6 +540,7 @@ void Manager::fillDefaults() {
 
 	set(u"ctrl+f"_q                  , Command::Search);
 	set(u"ctrl+space"_q              , Command::QuickJump);
+	set(u"ctrl+shift+g"_q            , Command::ToggleGhost);
 	set(u"search"_q                  , Command::Search);
 	set(u"find"_q                    , Command::Search);
 

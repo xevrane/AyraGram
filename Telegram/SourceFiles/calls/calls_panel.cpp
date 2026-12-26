@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "calls/calls_panel.h"
 
+#include "ayra/ayra_features.h"
 #include "apiwrap.h"
 #include "base/platform/base_platform_info.h"
 #include "base/event_filter.h"
@@ -2075,7 +2076,9 @@ void Panel::paint(QRect clip) {
 		}
 	}
 
-	if (!videoShown() && clip.intersects(_catRect)) {
+	if (!videoShown()
+		&& Ayra::Features::Get().cat.current()
+		&& clip.intersects(_catRect)) {
 		const auto calling = (_buttonsKind == ButtonsKind::Incoming);
 		Ayra::PaintCallCat(
 			p,

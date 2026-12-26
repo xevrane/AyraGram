@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "data/data_histories.h"
 
+#include "ayra/ui/ayra_ghost.h"
 #include "api/api_text_entities.h"
 #include "apiwrap.h"
 #include "base/random.h"
@@ -739,21 +740,18 @@ void Histories::sendReadRequests() {
 	DEBUG_LOG(("Reading: send requests with count %1.").arg(_states.size()));
 
 	// AyraGram sendReadMessages
-	const auto &ghost = AyraSettings::ghost(&_owner->session());
-	if (!ghost.sendReadMessages()) {
-		DEBUG_LOG(("[AyraGram] Don't read messages"));
-		_readRequestsTimer.cancel();
-		auto histories = std::vector<not_null<History*>>();
-		histories.reserve(_states.size());
-		for (auto &[history, state] : _states) {
+	auto hidden = std::vector<std::pair<not_null<History*>, MsgId>>();
+	for (auto &[history, state] : _states) {
+		if (state.willReadTill && !Ayra::Ghost::SendRead(history->peer)) {
+			hidden.push_back({ history, state.willReadTill });
 			state.willReadTill = 0;
 			state.willReadWhen = 0;
-			histories.push_back(history);
 		}
-		for (const auto history : histories) {
-			checkEmptyState(history);
-		}
-		return;
+	}
+	for (const auto &[history, till] : hidden) {
+		DEBUG_LOG(("[AyraGram] Don't read messages"));
+		checkEmptyState(history);
+		Ayra::Ghost::NoteHidden(history, till);
 	}
 
 	if (_states.empty()) {
@@ -784,6 +782,7 @@ void Histories::sendReadRequests() {
 void Histories::sendReadRequest(not_null<History*> history, State &state) {
 	Expects(state.willReadTill > state.sentReadTill);
 
+	Ayra::Ghost::NoteTold(history);
 	const auto tillId = state.sentReadTill = base::take(state.willReadTill);
 	state.willReadWhen = 0;
 	state.sentReadDone = false;

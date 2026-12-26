@@ -1,6 +1,7 @@
 // AyraGram: the screen shown when no chat is open.
 #include "ayra/ui/ayra_empty_chat.h"
 
+#include "ayra/ayra_features.h"
 #include "ayra/ui/ayra_tint.h"
 #include "base/call_delayed.h"
 #include "core/shortcuts.h"
@@ -61,9 +62,17 @@ constexpr auto kCatBack = QColor(0xb5, 0xa0, 0xfc);
 		: Command::QuickJump;
 }
 
+[[nodiscard]] bool WithCat() {
+	return Features::Get().cat.current();
+}
+
+// Quick jump is the last one.
+[[nodiscard]] int Rows() {
+	return Features::Get().quickJump.current() ? 4 : 3;
+}
+
 [[nodiscard]] int HeadHeight() {
-	return S(kLogo)
-		+ S(kLogoSkip)
+	return (WithCat() ? (S(kLogo) + S(kLogoSkip)) : 0)
 		+ S(kTitleHeight)
 		+ S(kAboutTop)
 		+ S(kAboutHeight)
@@ -118,6 +127,18 @@ EmptyChat::EmptyChat(QWidget *parent)
 		_background = QImage();
 		update();
 	}, lifetime());
+	auto &features = Features::Get();
+	features.glow.changes() | rpl::on_next([=] {
+		_background = QImage();
+		update();
+	}, lifetime());
+	rpl::merge(
+		features.cat.changes(),
+		features.quickJump.changes()
+	) | rpl::on_next([=] {
+		setSelected(-1);
+		update();
+	}, lifetime());
 	shownValue() | rpl::filter(
 		!rpl::mappers::_1
 	) | rpl::on_next([=] {
@@ -148,6 +169,9 @@ void EmptyChat::reveal() {
 }
 
 QRect EmptyChat::catRect() const {
+	if (!WithCat()) {
+		return QRect();
+	}
 	const auto size = S(kLogo);
 	return QRect(
 		(width() - size) / 2,
@@ -157,11 +181,17 @@ QRect EmptyChat::catRect() const {
 }
 
 void EmptyChat::updateCat() {
+	if (!WithCat()) {
+		return;
+	}
 	const auto skip = S(24);
 	update(catRect().marginsAdded({ skip, skip, 2 * skip, skip }));
 }
 
 void EmptyChat::look() {
+	if (!WithCat()) {
+		return;
+	}
 	const auto now = crl::now();
 	const auto cursor = QCursor::pos();
 	if (!window()->isActiveWindow() && !underMouse()) {
@@ -347,7 +377,7 @@ void EmptyChat::finishReveal() {
 
 QRect EmptyChat::cardRect() const {
 	const auto cardWidth = std::min(S(kCardWidth), width() - 2 * S(24));
-	const auto cardHeight = kRows * S(kRowHeight) + 2 * S(kCardPadding);
+	const auto cardHeight = Rows() * S(kRowHeight) + 2 * S(kCardPadding);
 	const auto top = (height() - HeadHeight() - cardHeight - S(20)) / 2;
 	return QRect(
 		(width() - cardWidth) / 2,
@@ -368,7 +398,7 @@ QRect EmptyChat::rowRect(int index) const {
 }
 
 int EmptyChat::rowAt(QPoint position) const {
-	for (auto i = 0; i != kRows; ++i) {
+	for (auto i = 0; i != Rows(); ++i) {
 		if (rowRect(i).contains(position)) {
 			return i;
 		}
@@ -494,9 +524,10 @@ void EmptyChat::paintEvent(QPaintEvent *e) {
 	p.setOpacity(head);
 	p.translate(0, (1. - head) * S(kShift));
 	auto top = card.y() - HeadHeight();
-	const auto logoSize = S(kLogo);
-	paintCat(p, catRect());
-	top += logoSize + S(kLogoSkip);
+	if (WithCat()) {
+		paintCat(p, catRect());
+		top += S(kLogo) + S(kLogoSkip);
+	}
 	p.setFont(st::emptyChatTitleFont);
 	p.setPen(st::windowFg);
 	p.drawText(
@@ -528,7 +559,7 @@ void EmptyChat::paintEvent(QPaintEvent *e) {
 	const auto downBg = dark
 		? Themed(QColor(0x30, 0x29, 0x45))
 		: st::windowBgRipple->c;
-	for (auto i = 0; i != kRows; ++i) {
+	for (auto i = 0; i != Rows(); ++i) {
 		const auto row = rowRect(i);
 		const auto over = _rows[i].over.value((_selected == i) ? 1. : 0.);
 		const auto down = _rows[i].down.value((_pressed == i) ? 1. : 0.);

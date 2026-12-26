@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "data/data_message_reactions.h"
 
+#include "ayra/ui/ayra_ghost.h"
 #include "api/api_global_privacy.h"
 #include "apiwrap.h"
 #include "base/call_delayed.h"
@@ -1511,9 +1512,11 @@ void Reactions::send(not_null<HistoryItem*> item, bool addToRecent) {
 		_owner->session().api().applyUpdates(result);
 
 		const auto &ghost = AyraSettings::ghost(&_owner->session());
-		if (!ghost.sendReadMessages() && ghost.markReadAfterAction()) {
+		if (ghost.markReadAfterAction()) {
 			if (const auto reacted = _owner->message(id)) {
-				readHistory(reacted);
+				if (!Ayra::Ghost::SendRead(reacted->history()->peer)) {
+					readHistory(reacted);
+				}
 			}
 		}
 	}).fail([=](const MTP::Error &error) {

@@ -15,6 +15,8 @@ AyraGram keeps its data in the `tdata` folder.
 | Your login and Telegram cache | several files | Encrypted; set a passcode in Settings for real protection |
 | AyraGram settings | `ayra_settings.json` | Not encrypted |
 | Saved deleted and edited messages, if turned on | `ayradata.db` | Not encrypted |
+| Feature switches and quiet hours | `ayra_features.json` | Not encrypted |
+| Ghost rules for chats, timers, and chats you read without telling | `ayra_ghost.json` | IDs and times only, no messages. Not encrypted |
 | Which chats are locked, and your PIN | `ayra_chat_lock.json` | The PIN is stored as a salted hash; the list of chats is not encrypted |
 
 **Never share your `tdata` folder.** Someone who has it may be able to use your account.

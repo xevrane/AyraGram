@@ -10,9 +10,12 @@
 #include "api/api_news_feed.h"
 #include "ayra/ui/boxes/font_selector.h"
 #include "ayra/ui/components/avatar_corners_preview.h"
+#include "ayra/ui/ayra_icon_picker.h"
 #include "ayra/ui/settings/ayra_builder.h"
+#include "ayra/ui/settings/ayra_info_switch.h"
 #include "ayra/ui/settings/settings_ayra_utils.h"
 #include "ayra/ui/settings/settings_main.h"
+#include "ayra/ayra_features.h"
 #include "ayra/ayra_settings.h"
 #include "ayra/ayra_ui_settings.h"
 #include "inline_bots/bot_attach_web_view.h"
@@ -25,6 +28,8 @@
 #include "ui/wrap/vertical_layout.h"
 #include "ui/painter.h"
 #include "window/window_session_controller.h"
+
+#include <QtWidgets/QApplication>
 
 #include "styles/style_ayra_icons.h"
 #include "styles/style_ayra_styles.h"
@@ -51,6 +56,82 @@ bool HasDrawerBots(not_null<Window::SessionController*> controller) {
 		return true;
 	}
 	return false;
+}
+
+void RepaintAll() {
+	for (const auto widget : QApplication::allWidgets()) {
+		widget->update();
+	}
+}
+
+void BuildIconPicker(SectionBuilder &builder) {
+	builder.addSubsectionTitle({
+		.id = u"ayra/appIcon"_q,
+		.title = rpl::single(u"App icon"_q),
+		.keywords = { u"logo"_q, u"cat"_q },
+	});
+	builder.add([](const WidgetContext &ctx) -> SectionBuilder::WidgetToAdd {
+		return { .widget = object_ptr<Ayra::IconPicker>(ctx.container) };
+	});
+	builder.addSkip();
+}
+
+void BuildLookAndMotion(
+		SectionBuilder &builder,
+		AyraSectionBuilder &ayra) {
+	namespace F = Ayra::Features;
+	auto &data = F::Get();
+	const auto controller = builder.controller();
+
+	builder.addSubsectionTitle(rpl::single(u"Look and motion"_q));
+	ayra.addSlider({
+		.id = u"ayra/glow"_q,
+		.title = rpl::single(u"Background glow"_q),
+		.steps = F::kGlowMax / F::kGlowStep + 1,
+		.current = data.glow.current() / F::kGlowStep,
+		.onChanged = [](int index) {
+			F::Get().glow = index * F::kGlowStep;
+			RepaintAll();
+		},
+		.onFinalChanged = [](int index) {
+			F::Get().glow = index * F::kGlowStep;
+			F::Save();
+			RepaintAll();
+		},
+		.formatLabel = [](int index) {
+			return index
+				? (QString::number(index * F::kGlowStep) + '%')
+				: u"Off"_q;
+		},
+		.keywords = { u"purple"_q, u"light"_q },
+	});
+	ayra.addSlider({
+		.id = u"ayra/motion"_q,
+		.title = rpl::single(u"Animation speed"_q),
+		.steps = F::kMotionCount,
+		.current = data.motion.current(),
+		.onFinalChanged = [](int index) {
+			F::Set(F::Get().motion, index);
+		},
+		.formatLabel = F::MotionName,
+		.keywords = { u"smooth"_q, u"fast"_q, u"slow"_q },
+	});
+	AddInfoSwitch(builder, {
+		.id = u"ayra/compactList"_q,
+		.title = u"Compact chat list"_q,
+		.about = u"Smaller rows, so you see more chats at once."_q,
+		.checked = data.compactList.value(),
+		.change = [=](bool value) {
+			F::Set(F::Get().compactList, value);
+			ShowRestartPrompt(controller);
+		},
+		.keywords = { u"small"_q, u"rows"_q },
+	});
+	builder.addSkip();
+	builder.addDividerText(rpl::single(
+		u"The glow is seen in the dark theme, behind chats without their own"
+			" wallpaper."_q));
+	builder.addSkip();
 }
 
 void BuildAppIcon(SectionBuilder &builder, AyraSectionBuilder &ayra) {
@@ -392,7 +473,9 @@ const auto kMeta = BuildHelper({
 	auto ayra = AyraSectionBuilder(builder);
 
 	builder.addSkip();
+	BuildIconPicker(builder);
 	BuildAppIcon(builder, ayra);
+	BuildLookAndMotion(builder, ayra);
 	BuildAvatarCorners(builder, ayra);
 	BuildAppearance(builder, ayra);
 	BuildChatFolders(builder, ayra);

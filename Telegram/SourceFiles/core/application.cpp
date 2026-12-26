@@ -122,6 +122,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <ksandbox.h>
 
 // AyraGram includes
+#include "ayra/ayra_features.h"
 #include "ayra/ayra_infra.h"
 #include "ayra/ayra_settings.h"
 #include "ayra/features/streamer_mode/streamer_mode.h"
@@ -371,6 +372,7 @@ void Application::run() {
 	AyraInfra::init();
 	Ayra::StartMemoryCare();
 	style::StartManager(cScale());
+	Ayra::Features::ApplyRowStyles();
 	Ui::Accessible::Init();
 	Ui::InitTextOptions();
 	Ui::StartCachedCorners();

@@ -6,6 +6,7 @@ These are the default keys. You can see and change them in the app: press
 | Keys | What they do |
 | --- | --- |
 | `Ctrl + Space` | Quick jump |
+| `Ctrl + Shift + G` | Full ghost on or off |
 | `Ctrl + F` | Search in the open chat |
 | `Alt + Down` or `Ctrl + Page Down` | Next chat |
 | `Alt + Up` or `Ctrl + Page Up` | Previous chat |

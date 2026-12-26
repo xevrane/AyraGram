@@ -6,6 +6,7 @@
 // Copyright @Radolyn, 2026
 #include "ayra/utils/telegram_helpers.h"
 
+#include "ayra/ui/ayra_ghost.h"
 #include "api/api_common.h"
 #include "ayra/data/entities.h"
 #include "ayra/data/messages_storage.h"
@@ -258,8 +259,11 @@ void MarkAsReadThread(not_null<Data::Thread*> thread) {
 }
 
 void readHistory(not_null<HistoryItem*> message) {
-	const auto history = message->history();
-	const auto tillId = message->id;
+	readHistory(message->history(), message->id);
+}
+
+void readHistory(not_null<History*> history, MsgId tillId) {
+	Ayra::Ghost::NoteTold(history);
 
 	history->session().data().histories().sendRequest(
 		history,
@@ -299,7 +303,8 @@ void readHistory(not_null<HistoryItem*> message) {
 
 void markReadAfterAction(not_null<History*> history) {
 	const auto &ghost = AyraSettings::ghost(&history->session());
-	if (ghost.sendReadMessages() || !ghost.markReadAfterAction()) {
+	if (!ghost.markReadAfterAction()
+		|| Ayra::Ghost::SendRead(history->peer)) {
 		return;
 	}
 	if (const auto last = history->lastServerMessage()) {

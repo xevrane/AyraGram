@@ -324,12 +324,14 @@ Find them in **Settings > AyraGram Preferences**.
 <details open>
 <summary><b>Ghost mode</b></summary>
 
-- Do not send read, story, online or typing status
-- Go offline automatically
-- Mark a chat as read only when you answer or react
-- Send with a short delay, so that you do not appear online
-- Send without sound: never, in ghost mode, or always
-- A reminder before you open a story
+- Three easy modes: Off, Quiet and Full ghost, or your own mix
+- Hide that you read, type, watch stories or are online
+- A rule for every chat: always hidden, never hidden, or like the others
+- A ghost button at the top of each chat
+- A timer, for a while or every day
+- A warning before a reply gives you away
+- A list of chats you read secretly, with a button to send the read tick
+- Send with a short delay, or without sound
 - The same settings for all accounts, or separate ones
 
 </details>
@@ -348,6 +350,9 @@ Find them in **Settings > AyraGram Preferences**.
 <details open>
 <summary><b>Handy extras</b></summary>
 
+- **A switch for every AyraGram feature**, so you keep only what you use
+- **Quiet hours** without sounds and pop-ups
+- **Backup** of your AyraGram settings in one file
 - **Streamer mode** keeps the window out of recordings and screen sharing
 - **Message Shot** turns selected messages into a picture, with a theme you choose
 - **Translation** with Telegram, Google, Yandex, Microsoft or your system
@@ -366,6 +371,8 @@ Find them in **Settings > AyraGram Preferences**.
 <details open>
 <summary><b>Look settings</b></summary>
 
+- Six styles of the app icon
+- Background glow, animation speed and a compact chat list
 - Avatar corners from square to circle
 - Bubble roundness, bubble tails and message width
 - Your own monospace font
@@ -381,6 +388,7 @@ Find them in **Settings > AyraGram Preferences**.
 | Keys | What they do |
 | --- | --- |
 | `Ctrl + Space` | Quick jump |
+| `Ctrl + Shift + G` | Full ghost on or off |
 | `Ctrl + F` | Search |
 | `Alt + Up` / `Alt + Down` | Previous / next chat |
 | `Ctrl + Shift + Up` / `Ctrl + Shift + Down` | Previous / next folder |

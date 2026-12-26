@@ -1,6 +1,7 @@
 // AyraGram: every chat colours the window with its own picture.
 #include "ayra/ui/ayra_tint.h"
 
+#include "ayra/ayra_features.h"
 #include "data/data_changes.h"
 #include "data/data_peer.h"
 #include "data/data_wall_paper.h"
@@ -150,6 +151,21 @@ Tint *Latest = nullptr;
 } // namespace
 
 QImage RenderGlow(QSize size, QColor top, QColor middle, QColor edge) {
+	const auto power = Features::Glow();
+	const auto change = [&](QColor color) {
+		const auto channel = [&](int from, int till) {
+			return std::clamp(
+				int(base::SafeRound(from + (till - from) * power)),
+				0,
+				255);
+		};
+		return QColor(
+			channel(edge.red(), color.red()),
+			channel(edge.green(), color.green()),
+			channel(edge.blue(), color.blue()));
+	};
+	top = change(top);
+	middle = change(middle);
 	const auto ratio = style::DevicePixelRatio();
 	auto result = QImage(size * ratio, QImage::Format_RGB32);
 	result.setDevicePixelRatio(ratio);
@@ -388,7 +404,9 @@ bool Tint::paintGlow(
 		return false;
 	}
 	const auto full = size * style::DevicePixelRatio();
-	if (_glow.size() != full) {
+	const auto strength = Features::Get().glow.current();
+	if (_glow.size() != full || _glowStrength != strength) {
+		_glowStrength = strength;
 		const auto power = std::hypot(_to.x(), _to.y());
 		const auto hue = std::atan2(_to.y(), _to.x());
 		_glow = RenderGlow(

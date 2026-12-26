@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "history/view/history_view_top_bar_widget.h"
 
+#include "ayra/ayra_features.h"
+#include "ayra/ui/ayra_ghost.h"
 #include "api/api_chat_participants.h"
 #include "apiwrap.h"
 #include "base/call_delayed.h"
@@ -160,6 +162,7 @@ TopBarWidget::TopBarWidget(
 , _menuToggle(this, st::topBarMenuToggle)
 , _recentActions(this, st::topBarRecentActions)
 , _admins(this, st::topBarAdmins)
+, _ghost(this, st::topBarGhost)
 , _titlePeerText(st::windowMinWidth / 3)
 , _onlineUpdater([=] { updateOnlineDisplay(); }) {
 	setAttribute(Qt::WA_OpaquePaintEvent);
@@ -250,6 +253,25 @@ TopBarWidget::TopBarWidget(
 				ParticipantsBoxController::Role::Admins);
 		}
 	});
+
+	_ghost->setClickedCallback([=] {
+		if (const auto peer = _activeChat.key.peer()) {
+			Ayra::Ghost::Toggle(_controller, peer);
+		}
+	});
+	AyraSettings::getInstance().useGlobalGhostModeValue(
+	) | rpl::map([=] {
+		return AyraSettings::ghost(
+			&_controller->session()).sendReadMessagesValue();
+	}) | rpl::flatten_latest() | rpl::skip(1) | rpl::on_next([=] {
+		updateControlsVisibility();
+	}, lifetime());
+	rpl::merge(
+		Ayra::Ghost::Changes(),
+		Ayra::Features::Get().ghostButton.changes() | rpl::to_empty
+	) | rpl::on_next([=] {
+		updateControlsVisibility();
+	}, lifetime());
 
 	AyraSettings::getInstance().quickAdminShortcutsChanges(
 	) | rpl::on_next([=](bool) {
@@ -1450,6 +1472,10 @@ void TopBarWidget::updateControlsGeometry() {
 	if (!_admins->isHidden()) {
 		_rightTaken += _admins->width();
 	}
+	_ghost->moveToRight(_rightTaken, otherButtonsTop);
+	if (!_ghost->isHidden()) {
+		_rightTaken += _ghost->width();
+	}
 
 	_search->moveToRight(_rightTaken, otherButtonsTop);
 	if (!_search->isHidden()) {
@@ -1592,6 +1618,22 @@ void TopBarWidget::updateControlsVisibility() {
 	_recentActions->setVisible(amChannelAdmin);
 	_admins->setVisible(amChannelAdmin
 		|| (shortcutsChannel && shortcutsChannel->isMegagroup()));
+
+	const auto ghostPeer = _activeChat.key.peer();
+	const auto ghostShown = historyMode
+		&& ghostPeer
+		&& !_chooseForReportReason
+		&& Ayra::Features::Get().ghostButton.current()
+		&& Ayra::Ghost::Suits(ghostPeer);
+	if (ghostShown) {
+		const auto on = Ayra::Ghost::HiddenIn(ghostPeer);
+		const auto icon = on ? &st::topBarGhostActive : nullptr;
+		_ghost->setIconOverride(icon, icon);
+		_ghost->setAccessibleName(on
+			? u"Hidden in this chat"_q
+			: u"Hide in this chat"_q);
+	}
+	_ghost->setVisible(ghostShown);
 
 	const auto callsEnabled = [&] {
 		if (const auto peer = _activeChat.key.peer()) {

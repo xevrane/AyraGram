@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "api/api_updates.h"
 
+#include "ayra/ui/ayra_ghost.h"
 #include "api/api_authorizations.h"
 #include "api/api_chat_participants.h"
 #include "api/api_global_privacy.h"
@@ -1469,6 +1470,7 @@ void Updates::applyUpdateNoPtsCheck(const MTPUpdate &update) {
 				});
 			} else {
 				const auto folderId = d.vfolder_id().value_or_empty();
+				Ayra::Ghost::NoteReadElsewhere(history, d.vmax_id().v);
 				history->applyInboxReadUpdate(
 					folderId,
 					d.vmax_id().v,
@@ -1970,6 +1972,7 @@ void Updates::feedUpdate(const MTPUpdate &update) {
 		const auto &d = update.c_updateReadChannelInbox();
 		const auto peer = peerFromChannel(d.vchannel_id().v);
 		if (const auto history = session().data().historyLoaded(peer)) {
+			Ayra::Ghost::NoteReadElsewhere(history, d.vmax_id().v);
 			history->applyInboxReadUpdate(
 				d.vfolder_id().value_or_empty(),
 				d.vmax_id().v,

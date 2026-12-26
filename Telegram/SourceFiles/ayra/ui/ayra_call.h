@@ -172,6 +172,7 @@ private:
 
 	void knobEvent(not_null<QEvent*> e);
 	void placeKnob();
+	void placeSides();
 	void paintKnob();
 	[[nodiscard]] int range() const;
 
@@ -185,6 +186,7 @@ private:
 	float64 _shift = 0.;
 	float64 _seconds = 0.;
 	bool _compact = false;
+	bool _slides = true;
 
 };
 

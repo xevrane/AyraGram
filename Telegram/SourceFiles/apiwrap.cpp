@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "apiwrap.h"
 
+#include "ayra/ui/ayra_ghost.h"
 #include "api/api_attached_stickers.h"
 #include "api/api_authorizations.h"
 #include "api/api_blocked_peers.h"
@@ -1555,7 +1556,8 @@ void ApiWrap::markContentsRead(
 			continue;
 		}
 
-		if (!ghost.sendReadMessages() && !passthrough) {
+		if (!passthrough
+			&& !Ayra::Ghost::SendRead(item->history()->peer)) {
 			continue;
 		}
 
@@ -1593,8 +1595,7 @@ void ApiWrap::markContentsRead(not_null<HistoryItem*> item) {
 		return;
 	}
 
-	const auto &ghost = AyraSettings::ghost(&session());
-	if (!ghost.sendReadMessages() && !passthrough) {
+	if (!passthrough && !Ayra::Ghost::SendRead(item->history()->peer)) {
 		return;
 	}
 

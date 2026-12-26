@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "data/data_replies_list.h"
 
+#include "ayra/ui/ayra_ghost.h"
 #include "apiwrap.h"
 #include "core/application.h"
 #include "data/data_changes.h"
@@ -975,8 +976,7 @@ void RepliesList::sendReadTillRequest() {
 	const auto api = &_history->session().api();
 	api->request(base::take(_readRequestId)).cancel();
 
-	const auto &ghost = AyraSettings::ghost(&_history->session());
-	if (!ghost.sendReadMessages()) {
+	if (!Ayra::Ghost::SendRead(_history->peer)) {
 		return;
 	}
 

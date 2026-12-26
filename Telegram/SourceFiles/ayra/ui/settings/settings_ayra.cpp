@@ -8,10 +8,14 @@
 
 #include "lang_auto.h"
 #include "ayra/ui/settings/ayra_builder.h"
+#include "ayra/ui/settings/ayra_info_switch.h"
 #include "ayra/ui/settings/settings_ayra_utils.h"
 #include "ayra/ui/settings/settings_main.h"
+#include "ayra/ui/ayra_ghost.h"
 #include "ayra/ui/ayra_userpic.h"
+#include "ayra/ayra_features.h"
 #include "ayra/ayra_settings.h"
+#include "base/unixtime.h"
 #include "boxes/peer_list_box.h"
 #include "core/application.h"
 #include "data/data_user.h"
@@ -20,6 +24,7 @@
 #include "main/main_session.h"
 #include "settings/settings_builder.h"
 #include "settings/settings_common.h"
+#include "ui/boxes/choose_date_time.h"
 #include "ui/boxes/single_choice_box.h"
 #include "ui/text/text.h"
 #include "ui/widgets/menu/menu_item_base.h"
@@ -50,7 +55,6 @@ struct GhostPickerState {
 	rpl::variable<uint64> selectedUserId;
 	base::unique_qptr<Ui::PopupMenu> menu;
 	Ui::LinkButton *pickerButton = nullptr;
-	Fn<void()> refreshCheckboxes;
 };
 
 struct AccountUserpicGeometry {
@@ -307,13 +311,498 @@ void SelectGhostProfile(
 
 	state->pickerButton->setText(PickerLabel(userId));
 
-	state->refreshCheckboxes();
-
 	if (wasGlobal != nowGlobal) {
 		controller->showToast(nowGlobal
 			? tr::ayra_GhostModeSwitchedToGlobalSettings(tr::now)
 			: tr::ayra_GhostModeSwitchedToIndividualSettings(tr::now));
 	}
+}
+
+using Highlights = HighlightRegistry*;
+using Ghost = GhostModeAccountSettings;
+
+[[nodiscard]] uint64 KeyOf(not_null<GhostPickerState*> state) {
+	return state->selectedUserId.current();
+}
+
+template <typename Producer>
+[[nodiscard]] auto ForAccount(
+		not_null<GhostPickerState*> state,
+		Producer &&producer) {
+	return state->selectedUserId.value(
+	) | rpl::map(
+		std::forward<Producer>(producer)
+	) | rpl::flatten_latest();
+}
+
+not_null<Ui::RpWidget*> AddRow(
+		not_null<Ui::VerticalLayout*> container,
+		Highlights highlights,
+		InfoSwitchArgs &&args) {
+	const auto id = args.id;
+	const auto row = AddInfoSwitch(container, std::move(args));
+	if (highlights && !id.isEmpty()) {
+		highlights->push_back(
+			std::make_pair(id, HighlightEntry{ row.get(), {} }));
+	}
+	return row;
+}
+
+void SetupModes(
+		not_null<Ui::VerticalLayout*> container,
+		not_null<Window::SessionController*> controller,
+		not_null<GhostPickerState*> state,
+		Highlights highlights) {
+	namespace G = Ayra::Ghost;
+	const auto add = [&](
+			G::Mode mode,
+			const QString &id,
+			const QString &title,
+			const QString &about) {
+		AddRow(container, highlights, {
+			.id = id,
+			.title = title,
+			.about = about,
+			.checked = ForAccount(state, [=](uint64 key) {
+				return G::ModeValue(key) | rpl::map([=](G::Mode now) {
+					return (now == mode);
+				});
+			}),
+			.change = [=](bool) {
+				if (!G::SetMode(KeyOf(state), mode)) {
+					controller->showToast(
+						u"Change the switches below to make your own mix."_q);
+				}
+			},
+			.radio = true,
+		});
+	};
+	add(
+		G::Mode::Off,
+		QString(),
+		u"Off"_q,
+		u"People see when you read, type and are online, as usual."_q);
+	add(
+		G::Mode::Quiet,
+		u"ayra/ghostModeQuiet"_q,
+		u"Quiet"_q,
+		u"Hides that you read messages and that you are typing."_q);
+	add(
+		G::Mode::Full,
+		u"ayra/ghostModeToggle"_q,
+		u"Full ghost"_q,
+		u"Hides everything: reading, typing, stories and being online."_q);
+	add(
+		G::Mode::Custom,
+		QString(),
+		u"My own mix"_q,
+		u"You choose with the switches below."_q);
+	AddSkip(container);
+	AddDividerText(container, rpl::single(
+		u"Press "_q
+		+ u"Ctrl + Shift + G"_q
+		+ u" anywhere in the app to turn full ghost on or off. This works"
+			" only in AyraGram: reading on your phone still tells people."_q));
+	AddSkip(container);
+}
+
+void SetupSwitches(
+		not_null<Ui::VerticalLayout*> container,
+		not_null<Window::SessionController*> controller,
+		not_null<GhostPickerState*> state,
+		Highlights highlights) {
+	AddSubsectionTitle(container, rpl::single(u"What is hidden"_q));
+
+	const auto lockedCount = [=] {
+		const auto &now = AyraSettings::ghost(KeyOf(state));
+		return int(now.sendReadMessagesLocked())
+			+ int(now.sendReadStoriesLocked())
+			+ int(now.sendOnlinePacketsLocked())
+			+ int(now.sendUploadProgressLocked())
+			+ int(now.sendOfflinePacketAfterOnlineLocked());
+	};
+	const auto add = [&](
+			const QString &title,
+			const QString &about,
+			bool inverted,
+			rpl::producer<bool> (Ghost::*value)() const,
+			void (Ghost::*set)(bool),
+			rpl::producer<bool> (Ghost::*locked)() const,
+			void (Ghost::*lock)(bool)) {
+		AddRow(container, highlights, {
+			.title = title,
+			.about = about,
+			.checked = ForAccount(state, [=](uint64 key) {
+				return (AyraSettings::ghost(key).*value)(
+				) | rpl::map([=](bool now) { return (now != inverted); });
+			}),
+			.change = [=](bool now) {
+				const auto key = KeyOf(state);
+				(AyraSettings::ghost(key).*set)(now != inverted);
+				Ayra::Ghost::RememberMix(key);
+			},
+			.locked = ForAccount(state, [=](uint64 key) {
+				return (AyraSettings::ghost(key).*locked)();
+			}),
+			.lock = [=](bool now) {
+				if (now && lockedCount() >= 4) {
+					controller->showToast(
+						u"Leave at least one switch unlocked."_q);
+					return;
+				}
+				(AyraSettings::ghost(KeyOf(state)).*lock)(now);
+				controller->showToast(now
+					? u"Locked. Ghost mode will not change this switch."_q
+					: u"Unlocked."_q);
+			},
+		});
+	};
+	add(
+		u"Reading messages"_q,
+		u"People don't see that you read their messages."_q,
+		true,
+		&Ghost::sendReadMessagesValue,
+		&Ghost::setSendReadMessages,
+		&Ghost::sendReadMessagesLockedValue,
+		&Ghost::setSendReadMessagesLocked);
+	add(
+		u"Typing"_q,
+		u"No \"typing...\" while you write, record or send a file."_q,
+		true,
+		&Ghost::sendUploadProgressValue,
+		&Ghost::setSendUploadProgress,
+		&Ghost::sendUploadProgressLockedValue,
+		&Ghost::setSendUploadProgressLocked);
+	add(
+		u"Watching stories"_q,
+		u"Your name is not added to the list of viewers."_q,
+		true,
+		&Ghost::sendReadStoriesValue,
+		&Ghost::setSendReadStories,
+		&Ghost::sendReadStoriesLockedValue,
+		&Ghost::setSendReadStoriesLocked);
+	add(
+		u"Being online"_q,
+		u"AyraGram does not tell people that you are online."_q,
+		true,
+		&Ghost::sendOnlinePacketsValue,
+		&Ghost::setSendOnlinePackets,
+		&Ghost::sendOnlinePacketsLockedValue,
+		&Ghost::setSendOnlinePacketsLocked);
+	add(
+		u"Go offline at once"_q,
+		u"If something shows you online, AyraGram goes offline right"
+			" away."_q,
+		false,
+		&Ghost::sendOfflinePacketAfterOnlineValue,
+		&Ghost::setSendOfflinePacketAfterOnline,
+		&Ghost::sendOfflinePacketAfterOnlineLockedValue,
+		&Ghost::setSendOfflinePacketAfterOnlineLocked);
+	AddSkip(container);
+	AddDividerText(container, rpl::single(
+		u"Click the small lock to keep a switch as it is when you turn ghost"
+			" mode on or off."_q));
+	AddSkip(container);
+}
+
+[[nodiscard]] QString TimerText(uint64 key) {
+	const auto till = Ayra::Ghost::TimerTill(key);
+	if (!till) {
+		return u"Off"_q;
+	}
+	const auto when = base::unixtime::parse(till);
+	const auto time = QLocale().toString(when.time(), QLocale::ShortFormat);
+	const auto today = QDate::currentDate();
+	return u"Until "_q + ((when.date() == today)
+		? time
+		: (when.date() == today.addDays(1))
+		? (u"tomorrow, "_q + time)
+		: (QLocale().toString(when.date(), u"d MMM"_q) + u", "_q + time));
+}
+
+void ShowTimerBox(
+		not_null<Window::SessionController*> controller,
+		uint64 key) {
+	const auto start = [=](TimeId till) {
+		Ayra::Ghost::StartTimer(key, till);
+		controller->showToast(u"Ghost mode is on. "_q + TimerText(key) + '.');
+	};
+	controller->show(Box([=](not_null<Ui::GenericBox*> box) {
+		auto options = std::vector<QString>{
+			u"1 hour"_q,
+			u"4 hours"_q,
+			u"Until tomorrow morning"_q,
+			u"Pick a time..."_q,
+		};
+		if (Ayra::Ghost::TimerTill(key)) {
+			options.push_back(u"Turn the timer off"_q);
+		}
+		SingleChoiceBox(box, {
+			.title = rpl::single(u"Hide me for"_q),
+			.options = options,
+			.initialSelection = -1,
+			.callback = [=](int index) {
+				const auto now = base::unixtime::now();
+				if (index == 0) {
+					start(now + 3600);
+				} else if (index == 1) {
+					start(now + 4 * 3600);
+				} else if (index == 2) {
+					start(base::unixtime::serialize(QDateTime(
+						QDate::currentDate().addDays(1),
+						QTime(8, 0))));
+				} else if (index == 3) {
+					controller->show(Box([=](not_null<Ui::GenericBox*> box) {
+						Ui::ChooseDateTimeBox(box, {
+							.title = rpl::single(u"Hide me until"_q),
+							.submit = rpl::single(u"Start"_q),
+							.done = [=](TimeId till) {
+								box->closeBox();
+								start(till);
+							},
+							.min = [] { return base::unixtime::now() + 60; },
+							.time = now + 2 * 3600,
+						});
+					}));
+				} else {
+					Ayra::Ghost::StopTimer(key);
+				}
+			},
+		});
+	}));
+}
+
+void SetupTimers(
+		not_null<Ui::VerticalLayout*> container,
+		not_null<Window::SessionController*> controller,
+		not_null<GhostPickerState*> state,
+		Highlights highlights) {
+	namespace G = Ayra::Ghost;
+	AddSubsectionTitle(container, rpl::single(u"Timer"_q));
+	const auto timer = AddButtonWithLabel(
+		container,
+		rpl::single(u"Full ghost for a while"_q),
+		rpl::combine(
+			state->selectedUserId.value(),
+			rpl::single(rpl::empty) | rpl::then(G::Changes())
+		) | rpl::map([](uint64 key, const auto &) {
+			return TimerText(key);
+		}),
+		st::settingsButtonNoIcon);
+	timer->setClickedCallback([=] {
+		ShowTimerBox(controller, KeyOf(state));
+	});
+	if (highlights) {
+		highlights->push_back(std::make_pair(
+			u"ayra/ghostTimer"_q,
+			HighlightEntry{ timer.get(), {} }));
+	}
+	const auto enabled = [] {
+		return rpl::single(
+			rpl::empty
+		) | rpl::then(
+			G::Changes()
+		) | rpl::map([] {
+			return G::DailyHours().enabled;
+		}) | rpl::distinct_until_changed();
+	};
+	AddRow(container, highlights, {
+		.id = u"ayra/ghostDaily"_q,
+		.title = u"Every day"_q,
+		.about = u"Full ghost turns on and off by itself at these hours."_q,
+		.checked = enabled(),
+		.change = [](bool value) {
+			auto hours = G::DailyHours();
+			hours.enabled = value;
+			G::SetDailyHours(hours);
+		},
+	});
+	AddHours(
+		container,
+		controller,
+		enabled(),
+		[] { return G::DailyHours().from; },
+		[] { return G::DailyHours().till; },
+		[](int from, int till) {
+			auto hours = G::DailyHours();
+			hours.from = from;
+			hours.till = till;
+			G::SetDailyHours(hours);
+		});
+	AddSkip(container);
+	AddDividerText(container, rpl::single(
+		u"When the time is over, your earlier choice comes back. AyraGram has"
+			" to be running for this."_q));
+	AddSkip(container);
+}
+
+void SetupChats(
+		not_null<Ui::VerticalLayout*> container,
+		not_null<Window::SessionController*> controller,
+		Highlights highlights) {
+	namespace G = Ayra::Ghost;
+	AddSubsectionTitle(container, rpl::single(u"Chats"_q));
+
+	const auto session = &controller->session();
+	const auto count = [=](Fn<int()> compute) {
+		return rpl::single(
+			rpl::empty
+		) | rpl::then(G::Changes()) | rpl::map([=] {
+			const auto now = compute();
+			return now ? QString::number(now) : u"None"_q;
+		});
+	};
+	const auto add = [&](
+			const QString &id,
+			const QString &title,
+			Fn<int()> compute,
+			Fn<void()> click) {
+		const auto button = AddButtonWithLabel(
+			container,
+			rpl::single(title),
+			count(compute),
+			st::settingsButtonNoIcon);
+		button->setClickedCallback(click);
+		if (highlights) {
+			highlights->push_back(
+				std::make_pair(id, HighlightEntry{ button.get(), {} }));
+		}
+	};
+	add(
+		u"ayra/ghostUntold"_q,
+		u"Read but not told"_q,
+		[=] { return int(G::UntoldChats(session).size()); },
+		[=] { G::ShowUntold(controller); });
+	add(
+		u"ayra/ghostRules"_q,
+		u"Chats with their own rule"_q,
+		[=] { return int(G::Rules(session).size()); },
+		[=] { G::ShowRules(controller); });
+	auto &features = Ayra::Features::Get();
+	const auto feature = [&](
+			const QString &id,
+			const QString &title,
+			const QString &about,
+			rpl::variable<bool> &field) {
+		const auto raw = &field;
+		AddRow(container, highlights, {
+			.id = id,
+			.title = title,
+			.about = about,
+			.checked = field.value(),
+			.change = [=](bool now) { Ayra::Features::Set(*raw, now); },
+		});
+	};
+	feature(
+		u"ayra/ghostButton"_q,
+		u"Ghost button in chats"_q,
+		u"A small ghost at the top of a chat. It is purple when you are"
+			" hidden there. Click it to switch."_q,
+		features.ghostButton);
+	feature(
+		u"ayra/ghostWarning"_q,
+		u"Warn me before I reply"_q,
+		u"Asks first when sending a message would show that you read the chat"
+			" or are online."_q,
+		features.ghostWarning);
+	AddSkip(container);
+	AddDividerText(container, rpl::single(
+		u"Right-click any chat and choose Ghost Mode to always hide there, or"
+			" never. The online status is the same for everyone."_q));
+	AddSkip(container);
+}
+
+void SetupSending(
+		not_null<Ui::VerticalLayout*> container,
+		not_null<Window::SessionController*> controller,
+		not_null<GhostPickerState*> state,
+		Highlights highlights) {
+	AddSubsectionTitle(container, rpl::single(u"When you send"_q));
+	AddRow(container, highlights, {
+		.id = u"ayra/markReadAfterAction"_q,
+		.title = u"Send the read tick when I reply"_q,
+		.about = u"Also when you react or vote. Without it, people get your"
+			" reply but still see their message as unread."_q,
+		.checked = ForAccount(state, [](uint64 key) {
+			return AyraSettings::ghost(key).markReadAfterActionValue();
+		}),
+		.change = [=](bool enabled) {
+			auto &ghost = AyraSettings::ghost(KeyOf(state));
+			ghost.setMarkReadAfterAction(enabled);
+			if (enabled) {
+				ghost.setUseScheduledMessages(false);
+			}
+		},
+	});
+	AddRow(container, highlights, {
+		.id = u"ayra/useScheduledMessages"_q,
+		.title = u"Send without showing online"_q,
+		.about = u"Messages go out about 12 seconds later, files a bit more,"
+			" so you don't appear online. Not good for a weak"
+			" connection."_q,
+		.checked = ForAccount(state, [](uint64 key) {
+			return AyraSettings::ghost(key).useScheduledMessagesValue();
+		}),
+		.change = [=](bool enabled) {
+			auto &ghost = AyraSettings::ghost(KeyOf(state));
+			ghost.setUseScheduledMessages(enabled);
+			if (enabled) {
+				ghost.setMarkReadAfterAction(false);
+			}
+		},
+	});
+	AddRow(container, highlights, {
+		.id = u"ayra/suggestGhostModeBeforeViewingStory"_q,
+		.title = u"Ask before I open a story"_q,
+		.about = u"Offers to turn ghost mode on, so your name is not in the"
+			" list of viewers."_q,
+		.checked = ForAccount(state, [](uint64 key) {
+			return AyraSettings::ghost(
+				key).suggestGhostModeBeforeViewingStoryValue();
+		}),
+		.change = [=](bool enabled) {
+			AyraSettings::ghost(
+				KeyOf(state)).setSuggestGhostModeBeforeViewingStory(enabled);
+		},
+	});
+
+	const auto options = std::vector<QString>{
+		tr::ayra_SendWithoutSoundByDefaultNever(tr::now),
+		u"In ghost mode"_q,
+		tr::ayra_SendWithoutSoundByDefaultAlways(tr::now),
+	};
+	const auto silent = AddButtonWithLabel(
+		container,
+		rpl::single(u"Send without sound"_q),
+		ForAccount(state, [=](uint64 key) {
+			return AyraSettings::ghost(key).sendWithoutSoundValue(
+			) | rpl::map([=](SendWithoutSoundOption value) {
+				return OptionAt(options, static_cast<int>(value));
+			});
+		}),
+		st::settingsButtonNoIcon);
+	if (highlights) {
+		highlights->push_back(std::make_pair(
+			u"ayra/sendWithoutSound"_q,
+			HighlightEntry{ silent.get(), {} }));
+	}
+	silent->setClickedCallback([=] {
+		controller->show(Box([=](not_null<Ui::GenericBox*> box) {
+			SingleChoiceBox(box, {
+				.title = rpl::single(u"Send without sound"_q),
+				.options = options,
+				.initialSelection = static_cast<int>(
+					AyraSettings::ghost(KeyOf(state)).sendWithoutSound()),
+				.callback = [=](int index) {
+					AyraSettings::ghost(KeyOf(state)).setSendWithoutSound(
+						static_cast<SendWithoutSoundOption>(index));
+				},
+			});
+		}));
+	});
+	AddSkip(container);
+	AddDividerText(container, rpl::single(
+		u"Your messages arrive without a sound on the other side."_q));
 }
 
 void BuildGhostEssentials(SectionBuilder &builder) {
@@ -361,7 +850,7 @@ void BuildGhostEssentials(SectionBuilder &builder) {
 
 			const auto title = AddSubsectionTitle(
 				container,
-				tr::ayra_GhostEssentialsHeader());
+				rpl::single(u"How hidden do you want to be?"_q));
 
 			const auto pickerButton = Ui::CreateChild<Ui::LinkButton>(
 				container.get(),
@@ -404,190 +893,11 @@ void BuildGhostEssentials(SectionBuilder &builder) {
 					r.y() + (r.height() - arrow->height()) / 2);
 			}, pickerButton->lifetime());
 
-			auto checkboxes = std::vector{
-				NestedEntry{
-					tr::ayra_DontReadMessages(tr::now),
-					[state] { return !AyraSettings::ghost(state->selectedUserId.current()).sendReadMessages(); },
-					[state](bool v) { AyraSettings::ghost(state->selectedUserId.current()).setSendReadMessages(!v); },
-					[state] { return AyraSettings::ghost(state->selectedUserId.current()).sendReadMessagesLocked(); },
-					[state](bool v) { AyraSettings::ghost(state->selectedUserId.current()).setSendReadMessagesLocked(v); }
-				},
-				NestedEntry{
-					tr::ayra_DontReadStories(tr::now),
-					[state] { return !AyraSettings::ghost(state->selectedUserId.current()).sendReadStories(); },
-					[state](bool v) { AyraSettings::ghost(state->selectedUserId.current()).setSendReadStories(!v); },
-					[state] { return AyraSettings::ghost(state->selectedUserId.current()).sendReadStoriesLocked(); },
-					[state](bool v) { AyraSettings::ghost(state->selectedUserId.current()).setSendReadStoriesLocked(v); }
-				},
-				NestedEntry{
-					tr::ayra_DontSendOnlinePackets(tr::now),
-					[state] { return !AyraSettings::ghost(state->selectedUserId.current()).sendOnlinePackets(); },
-					[state](bool v) { AyraSettings::ghost(state->selectedUserId.current()).setSendOnlinePackets(!v); },
-					[state] { return AyraSettings::ghost(state->selectedUserId.current()).sendOnlinePacketsLocked(); },
-					[state](bool v) { AyraSettings::ghost(state->selectedUserId.current()).setSendOnlinePacketsLocked(v); }
-				},
-				NestedEntry{
-					tr::ayra_DontSendUploadProgress(tr::now),
-					[state] { return !AyraSettings::ghost(state->selectedUserId.current()).sendUploadProgress(); },
-					[state](bool v) { AyraSettings::ghost(state->selectedUserId.current()).setSendUploadProgress(!v); },
-					[state] { return AyraSettings::ghost(state->selectedUserId.current()).sendUploadProgressLocked(); },
-					[state](bool v) { AyraSettings::ghost(state->selectedUserId.current()).setSendUploadProgressLocked(v); }
-				},
-				NestedEntry{
-					tr::ayra_SendOfflinePacketAfterOnline(tr::now),
-					[state] { return AyraSettings::ghost(state->selectedUserId.current()).sendOfflinePacketAfterOnline(); },
-					[state](bool v) { AyraSettings::ghost(state->selectedUserId.current()).setSendOfflinePacketAfterOnline(v); },
-					[state] { return AyraSettings::ghost(state->selectedUserId.current()).sendOfflinePacketAfterOnlineLocked(); },
-					[state](bool v) { AyraSettings::ghost(state->selectedUserId.current()).setSendOfflinePacketAfterOnlineLocked(v); }
-				},
-			};
-
-			auto collapsible = AddCollapsibleToggle(
-				container,
-				tr::ayra_GhostModeToggle(),
-				std::move(checkboxes),
-				true,
-				tr::ayra_GhostModeOptionShiftDescription(tr::now));
-			state->refreshCheckboxes = std::move(collapsible.refresh);
-			if (wctx.highlights && collapsible.widget) {
-				wctx.highlights->push_back(std::make_pair(
-					u"ayra/ghostModeToggle"_q,
-					HighlightEntry{ collapsible.widget, {} }));
-			}
-
-			const auto markReadButton = AddButtonWithIcon(
-				container,
-				tr::ayra_MarkReadAfterAction(),
-				st::settingsButtonNoIcon);
-			if (wctx.highlights) {
-				wctx.highlights->push_back(std::make_pair(
-					u"ayra/markReadAfterAction"_q,
-					HighlightEntry{ markReadButton.get(), {} }));
-			}
-			markReadButton->toggleOn(
-				state->selectedUserId.value()
-				| rpl::map([](uint64 id) {
-					return AyraSettings::ghost(id).markReadAfterActionValue();
-				}) | rpl::flatten_latest()
-			)->toggledValue(
-			) | rpl::filter(
-				[=](bool enabled) {
-					return enabled != AyraSettings::ghost(state->selectedUserId.current()).markReadAfterAction();
-				}
-			) | on_next(
-				[=](bool enabled) {
-					auto &ghost = AyraSettings::ghost(state->selectedUserId.current());
-					ghost.setMarkReadAfterAction(enabled);
-					if (enabled) {
-						ghost.setUseScheduledMessages(false);
-					}
-				},
-				container->lifetime());
-			AddSkip(container);
-			AddDividerText(container, tr::ayra_MarkReadAfterActionDescription());
-
-			AddSkip(container);
-			const auto scheduleButton = AddButtonWithIcon(
-				container,
-				tr::ayra_UseScheduledMessages(),
-				st::settingsButtonNoIcon);
-			if (wctx.highlights) {
-				wctx.highlights->push_back(std::make_pair(
-					u"ayra/useScheduledMessages"_q,
-					HighlightEntry{ scheduleButton.get(), {} }));
-			}
-			scheduleButton->toggleOn(
-				state->selectedUserId.value()
-				| rpl::map([](uint64 id) {
-					return AyraSettings::ghost(id).useScheduledMessagesValue();
-				}) | rpl::flatten_latest()
-			)->toggledValue(
-			) | rpl::filter(
-				[=](bool enabled) {
-					return enabled != AyraSettings::ghost(state->selectedUserId.current()).useScheduledMessages();
-				}
-			) | on_next(
-				[=](bool enabled) {
-					auto &ghost = AyraSettings::ghost(state->selectedUserId.current());
-					ghost.setUseScheduledMessages(enabled);
-					if (enabled) {
-						ghost.setMarkReadAfterAction(false);
-					}
-				},
-				container->lifetime());
-			AddSkip(container);
-			AddDividerText(container, tr::ayra_UseScheduledMessagesDescription());
-
-			AddSkip(container);
-			const auto silentOptions = std::vector<QString>{
-				tr::ayra_SendWithoutSoundByDefaultNever(tr::now),
-				tr::ayra_SendWithoutSoundByDefaultInGhostMode(tr::now),
-				tr::ayra_SendWithoutSoundByDefaultAlways(tr::now),
-			};
-			auto silentOptionText = state->selectedUserId.value(
-			) | rpl::map([=](uint64 id) {
-				return AyraSettings::ghost(id).sendWithoutSoundValue(
-				) | rpl::map([=](SendWithoutSoundOption value) {
-					return OptionAt(silentOptions, static_cast<int>(value));
-				});
-			}) | rpl::flatten_latest();
-			const auto silentButton = AddButtonWithLabel(
-				container,
-				tr::ayra_SendWithoutSoundByDefault(),
-				std::move(silentOptionText),
-				st::settingsButtonNoIcon);
-			if (wctx.highlights) {
-				wctx.highlights->push_back(std::make_pair(
-					u"ayra/sendWithoutSound"_q,
-					HighlightEntry{ silentButton.get(), {} }));
-			}
-			silentButton->addClickHandler([=] {
-				controller->show(Box([=](not_null<Ui::GenericBox*> box) {
-					const auto save = [=](int index) {
-						AyraSettings::ghost(state->selectedUserId.current()
-						).setSendWithoutSound(
-							static_cast<SendWithoutSoundOption>(index));
-					};
-					SingleChoiceBox(box, {
-						.title = tr::ayra_SendWithoutSoundByDefault(),
-						.options = silentOptions,
-						.initialSelection = static_cast<int>(
-							AyraSettings::ghost(state->selectedUserId.current()
-							).sendWithoutSound()),
-						.callback = save,
-					});
-				}));
-			});
-			AddSkip(container);
-			AddDividerText(container, tr::ayra_SendWithoutSoundByDefaultDescription());
-
-			AddSkip(container);
-			const auto suggestGhostModeButton = AddButtonWithIcon(
-				container,
-				tr::ayra_SuggestGhostModeBeforeViewingStory(),
-				st::settingsButtonNoIcon);
-			if (wctx.highlights) {
-				wctx.highlights->push_back(std::make_pair(
-					u"ayra/suggestGhostModeBeforeViewingStory"_q,
-					HighlightEntry{ suggestGhostModeButton.get(), {} }));
-			}
-			suggestGhostModeButton->toggleOn(
-				state->selectedUserId.value()
-				| rpl::map([](uint64 id) {
-					return AyraSettings::ghost(id).suggestGhostModeBeforeViewingStoryValue();
-				}) | rpl::flatten_latest()
-			)->toggledValue(
-			) | rpl::filter(
-				[=](bool enabled) {
-					return enabled != AyraSettings::ghost(state->selectedUserId.current()).suggestGhostModeBeforeViewingStory();
-				}
-			) | on_next(
-				[=](bool enabled) {
-					AyraSettings::ghost(state->selectedUserId.current()).setSuggestGhostModeBeforeViewingStory(enabled);
-				},
-				container->lifetime());
-			AddSkip(container);
-			AddDividerText(container, tr::ayra_SuggestGhostModeBeforeViewingStoryDescription());
+			SetupModes(container, controller, state, wctx.highlights);
+			SetupSwitches(container, controller, state, wctx.highlights);
+			SetupTimers(container, controller, state, wctx.highlights);
+			SetupChats(container, controller, wctx.highlights);
+			SetupSending(container, controller, state, wctx.highlights);
 
 			const auto showMenu = [=] {
 				state->menu = base::make_unique_q<Ui::PopupMenu>(
@@ -624,101 +934,54 @@ void BuildGhostEssentials(SectionBuilder &builder) {
 			pickerButton->setClickedCallback(showMenu);
 			arrow->setClickedCallback(showMenu);
 		}, [&](const SearchContext &sctx) {
-			sctx.entries->push_back({
-				.id = u"ayra/ghostModeToggle"_q,
-				.title = tr::ayra_GhostModeToggle(tr::now),
-				.section = sctx.sectionId,
-			});
-			sctx.entries->push_back({
-				.id = u"ayra/markReadAfterAction"_q,
-				.title = tr::ayra_MarkReadAfterAction(tr::now),
-				.section = sctx.sectionId,
-			});
-			sctx.entries->push_back({
-				.id = u"ayra/useScheduledMessages"_q,
-				.title = tr::ayra_UseScheduledMessages(tr::now),
-				.section = sctx.sectionId,
-			});
-			sctx.entries->push_back({
-				.id = u"ayra/sendWithoutSound"_q,
-				.title = tr::ayra_SendWithoutSoundByDefault(tr::now),
-				.section = sctx.sectionId,
-			});
-			sctx.entries->push_back({
-				.id = u"ayra/suggestGhostModeBeforeViewingStory"_q,
-				.title = tr::ayra_SuggestGhostModeBeforeViewingStory(tr::now),
-				.section = sctx.sectionId,
-			});
+			const auto add = [&](
+					const QString &id,
+					const QString &title,
+					QStringList keywords = {}) {
+				sctx.entries->push_back({
+					.id = id,
+					.title = title,
+					.keywords = std::move(keywords),
+					.section = sctx.sectionId,
+				});
+			};
+			add(u"ayra/ghostModeToggle"_q, u"Full ghost"_q, { u"hide"_q });
+			add(u"ayra/ghostModeQuiet"_q, u"Quiet ghost mode"_q);
+			add(u"ayra/ghostTimer"_q, u"Ghost mode for a while"_q);
+			add(u"ayra/ghostDaily"_q, u"Ghost mode every day"_q);
+			add(u"ayra/ghostUntold"_q, u"Read but not told"_q);
+			add(u"ayra/ghostRules"_q, u"Ghost rules for chats"_q);
+			add(u"ayra/ghostButton"_q, u"Ghost button in chats"_q);
+			add(u"ayra/ghostWarning"_q, u"Warn me before I reply"_q);
+			add(
+				u"ayra/markReadAfterAction"_q,
+				u"Send the read tick when I reply"_q);
+			add(
+				u"ayra/useScheduledMessages"_q,
+				u"Send without showing online"_q);
+			add(u"ayra/sendWithoutSound"_q, u"Send without sound"_q);
+			add(
+				u"ayra/suggestGhostModeBeforeViewingStory"_q,
+				u"Ask before I open a story"_q);
 		});
-	});
-}
-
-void BuildSpyEssentials(SectionBuilder &builder, AyraSectionBuilder &ayra) {
-	builder.addSubsectionTitle(tr::ayra_SpyEssentialsHeader());
-
-	ayra.addSettingToggle({
-		.id = u"ayra/saveDeletedMessages"_q,
-		.title = tr::ayra_SaveDeletedMessages(),
-		.getter = &AyraSettings::saveDeletedMessages,
-		.setter = &AyraSettings::setSaveDeletedMessages,
-	});
-	ayra.addSettingToggle({
-		.id = u"ayra/saveMessagesHistory"_q,
-		.title = tr::ayra_SaveMessagesHistory(),
-		.getter = &AyraSettings::saveMessagesHistory,
-		.setter = &AyraSettings::setSaveMessagesHistory,
-	});
-
-	ayra.addSectionDivider();
-
-	ayra.addSettingToggle({
-		.id = u"ayra/saveForBots"_q,
-		.title = tr::ayra_MessageSavingSaveForBots(),
-		.getter = &AyraSettings::saveForBots,
-		.setter = &AyraSettings::setSaveForBots,
-	});
-}
-
-void BuildOther(SectionBuilder &builder, AyraSectionBuilder &ayra) {
-	builder.addSubsectionTitle(tr::ayra_MessageSavingOtherHeader());
-
-	ayra.addSettingToggle({
-		.id = u"ayra/localPremium"_q,
-		.title = tr::ayra_LocalPremium(),
-		.getter = &AyraSettings::localPremium,
-		.setter = &AyraSettings::setLocalPremium,
-	});
-	ayra.addSettingToggle({
-		.id = u"ayra/disableAds"_q,
-		.title = tr::ayra_DisableAds(),
-		.getter = &AyraSettings::disableAds,
-		.setter = &AyraSettings::setDisableAds,
 	});
 }
 
 const auto kMeta = BuildHelper({
 	.id = AyraGhost::Id(),
 	.parentId = AyraMain::Id(),
-	.title = u"AyraGram"_q,
-	.icon = &st::menuIconGroupReactions,
+	.title = u"Ghost Mode"_q,
+	.icon = &st::ayraGhostIcon,
 }, [](SectionBuilder &builder) {
-	auto ayra = AyraSectionBuilder(builder);
-
 	builder.addSkip();
 	BuildGhostEssentials(builder);
-
-	builder.addSkip();
-	BuildSpyEssentials(builder, ayra);
-
-	ayra.addSectionDivider();
-	BuildOther(builder, ayra);
 	builder.addSkip();
 });
 
 } // namespace
 
 rpl::producer<QString> AyraGhost::title() {
-	return rpl::single(u"AyraGram"_q);
+	return rpl::single(u"Ghost Mode"_q);
 }
 
 AyraGhost::AyraGhost(
