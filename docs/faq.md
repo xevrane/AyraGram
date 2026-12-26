@@ -12,7 +12,7 @@ mode, keeping deleted messages and hiding ads may go against its
 
 ### Where can I download it?
 
-Only from the [releases page](https://github.com/Ansh-Vortex/AyraGram/releases/latest).
+Only from the [releases page](https://github.com/xevrane/AyraGram/releases/latest).
 Do not trust copies from other websites. You can also
 [build it yourself](building-win.md).
 

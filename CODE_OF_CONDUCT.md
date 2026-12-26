@@ -25,7 +25,7 @@ discussed, and when someone represents the project in public.
 ## Report a problem
 
 To report a comment on GitHub, open its menu and choose **Report content**. You can
-also contact the owner, [@Ansh-Vortex](https://github.com/Ansh-Vortex).
+also contact the owner, [@xevrane](https://github.com/xevrane).
 Reports are kept as private as possible.
 
 The maintainers may edit or remove content, give a warning, or block someone for

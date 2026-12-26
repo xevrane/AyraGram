@@ -6,7 +6,7 @@
     <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-8b6cf0" alt="Platform: Windows 10 and 11">
     <img src="https://img.shields.io/badge/C%2B%2B-20-8b6cf0" alt="C++ 20">
     <img src="https://img.shields.io/badge/Qt-6.12-8b6cf0" alt="Qt 6.12">
-    <a href="https://github.com/Ansh-Vortex/AyraGram/actions/workflows/checks.yml"><img src="https://github.com/Ansh-Vortex/AyraGram/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
+    <a href="https://github.com/xevrane/AyraGram/actions/workflows/checks.yml"><img src="https://github.com/xevrane/AyraGram/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
   </p>
   <p>
     <a href="#download">Download</a> ·
@@ -22,7 +22,7 @@
 
 ## Download
 
-**[Download the newest version](https://github.com/Ansh-Vortex/AyraGram/releases/latest)** for 64-bit Windows 10 or 11.
+**[Download the newest version](https://github.com/xevrane/AyraGram/releases/latest)** for 64-bit Windows 10 or 11.
 
 | File | Choose it if |
 | --- | --- |
@@ -442,7 +442,7 @@ You only need this if you want to change the code. Otherwise, use the
 3. Get the code and build the libraries. This takes hours, but only the first time.
 
    ```bat
-   git clone --recursive https://github.com/Ansh-Vortex/AyraGram.git tdesktop
+   git clone --recursive https://github.com/xevrane/AyraGram.git tdesktop
    tdesktop\Telegram\build\prepare\win.bat
    ```
 
@@ -508,8 +508,8 @@ AyraGram is written in C++20 with Qt 6.12 and built with CMake.
 
 Bug reports, ideas and pull requests are welcome, also from beginners.
 
-1. Look through the [open issues](https://github.com/Ansh-Vortex/AyraGram/issues), or
-   [open a new one](https://github.com/Ansh-Vortex/AyraGram/issues/new/choose).
+1. Look through the [open issues](https://github.com/xevrane/AyraGram/issues), or
+   [open a new one](https://github.com/xevrane/AyraGram/issues/new/choose).
 2. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you change the code.
 3. Run `python tools/check_repo.py`, then open a pull request.
 

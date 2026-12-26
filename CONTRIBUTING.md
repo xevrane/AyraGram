@@ -5,7 +5,7 @@ are useful too.
 
 ## Report a bug
 
-1. Search the [open issues](https://github.com/Ansh-Vortex/AyraGram/issues) first.
+1. Search the [open issues](https://github.com/xevrane/AyraGram/issues) first.
 2. Open a bug report and fill in the form.
 3. Hide names, phone numbers and private messages in screenshots.
 
