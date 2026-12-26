@@ -31,8 +31,9 @@ phone ready, because you need a new login code.
 
 ### Why does "Show text" stop working for voice messages?
 
-Telegram turns the voice into text and limits it for accounts without Premium. Try again
-later. Very long messages may not work either.
+AyraGram normally does this on your computer, and needs to download a speech model for your
+language first. Not every language has one. Then Telegram's servers may do it, with limits
+for accounts without Premium, so try again later.
 
 ### Why is an account's age only approximate?
 

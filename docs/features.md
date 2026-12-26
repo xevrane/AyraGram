@@ -78,9 +78,18 @@ The player for voice messages and music shows a waveform and the queue. You can 
 the speed (1x, 1.25x, 1.5x, 2x) and the volume, and skip 5 seconds. Music can repeat or
 play in a different order.
 
-**Show text** turns a voice message into text. Telegram does this, so its limits for
-accounts without Premium apply, unless voice recognition on your device is available
-and turned on.
+### Voice messages to text
+
+Press **→A** on a voice message or **Show text** in the player. By default this happens on
+your computer where your language is supported. The speech models come from Telegram and
+download when they are needed. With Telegram Premium you can choose cloud transcription
+instead. Where your computer cannot do it, Telegram's servers may, with their own limits.
+
+### Photo and video viewer
+
+The background is a soft blur of the photo. Save, forward, select text, draw and rotate are
+in one bar. You can also start a slideshow, mirror or flip a photo, repeat a video, skip 10
+seconds and move one frame at a time. Press `F1` to see every key.
 
 ### Calls and group calls
 
@@ -89,8 +98,14 @@ voice of the person who speaks. A small bar keeps the call in reach while you ch
 
 ### Messages
 
-Point at a message to see small buttons for quick actions such as reply, forward, react
-and more. A deleted message falls apart into dust.
+Point at a message to see a heart, Reply, Forward and a button for everything else. The heart
+does not show where reactions are turned off. A sent text flies into its bubble, and a
+deleted message falls apart into dust.
+
+### Notifications
+
+Pop-ups are rounded cards. Point at one to reply or mark it as read. **Hide all** closes
+them together.
 
 ### Look
 

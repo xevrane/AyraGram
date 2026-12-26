@@ -1,150 +1,551 @@
 <div align="center">
-  <img src="Telegram/Resources/art/icon256.png" width="112" alt="AyraGram logo">
-  <h1>AyraGram</h1>
-  <p>A clean, modern Telegram app for your desktop.</p>
+  <img src="docs/screenshots/banner.png" alt="AyraGram, a clean, modern Telegram app for your desktop">
+  <br><br>
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPLv3-8b6cf0" alt="Licence: GPLv3"></a>
-    <img src="https://img.shields.io/badge/platform-Windows-8b6cf0" alt="Platform: Windows">
+    <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-8b6cf0" alt="Platform: Windows 10 and 11">
+    <img src="https://img.shields.io/badge/C%2B%2B-20-8b6cf0" alt="C++ 20">
+    <img src="https://img.shields.io/badge/Qt-6.12-8b6cf0" alt="Qt 6.12">
     <a href="https://github.com/Ansh-Vortex/AyraGram/actions/workflows/checks.yml"><img src="https://github.com/Ansh-Vortex/AyraGram/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
   </p>
   <p>
+    <a href="#overview">Overview</a> ·
     <a href="#features">Features</a> ·
-    <a href="#screenshots">Screenshots</a> ·
-    <a href="#build-it">Build it</a> ·
-    <a href="#guides">Guides</a> ·
-    <a href="CONTRIBUTING.md">Contribute</a>
+    <a href="#the-new-design">Design</a> ·
+    <a href="#privacy-and-security">Privacy</a> ·
+    <a href="#build-from-source">Build</a> ·
+    <a href="#documentation">Docs</a> ·
+    <a href="#contributing">Contributing</a>
   </p>
 </div>
 
-![Voice message player](docs/screenshots/player.png)
+## Overview
 
-AyraGram is an unofficial Telegram client written in C++ and Qt. It uses your
-normal Telegram account and Telegram's own servers, so your chats are the same as
-on your phone.
+AyraGram is an unofficial, open source Telegram client for Windows. It uses your normal
+Telegram account and Telegram's own servers, so your chats are the same as on your phone.
+
+It takes the full Telegram Desktop app and changes three things:
+
+- **Less to miss.** Quick jump, Catch me up, Waiting for you and Snooze help you keep up
+  with busy chats.
+- **A new look.** Nearly every screen is redesigned around one calm purple style, in dark
+  and light.
+- **More control.** Lock single chats, choose what others can see, filter messages and
+  decide which buttons you want.
+
+<details>
+<summary><b>Table of contents</b></summary>
+
+- [Overview](#overview)
+- [AyraGram and Telegram Desktop](#ayragram-and-telegram-desktop)
+- [Features](#features)
+  - [Quick jump](#quick-jump)
+  - [Catch me up](#catch-me-up)
+  - [Waiting for you](#waiting-for-you)
+  - [Snooze](#snooze)
+  - [Two chats side by side](#two-chats-side-by-side)
+  - [Organised Saved Messages](#organised-saved-messages)
+  - [Chat Lock](#chat-lock)
+  - [Voice and music player](#voice-and-music-player)
+  - [Voice messages to text](#voice-messages-to-text)
+  - [Photo and video viewer](#photo-and-video-viewer)
+  - [Calls](#calls)
+  - [Group calls](#group-calls)
+  - [Notifications](#notifications)
+- [The new design](#the-new-design)
+- [Speed and memory](#speed-and-memory)
+- [More tools](#more-tools)
+- [Keyboard shortcuts](#keyboard-shortcuts)
+- [Privacy and security](#privacy-and-security)
+- [Build from source](#build-from-source)
+- [Project structure](#project-structure)
+- [Documentation](#documentation)
+- [Contributing](#contributing)
+- [Questions](#questions)
+- [Disclaimer](#disclaimer)
+- [Licence and credits](#licence-and-credits)
+
+</details>
+
+## AyraGram and Telegram Desktop
+
+| | Telegram Desktop | AyraGram |
+| --- | :---: | :---: |
+| Your Telegram chats, groups, channels, bots, folders and stickers | ✅ | ✅ |
+| Voice, video and group calls | ✅ | ✅ |
+| Jump to any chat, setting or action from one box | – | ✅ |
+| Summary of what matters in a busy chat | – | ✅ |
+| List of people you have not answered | – | ✅ |
+| Hide a chat and let it come back later | – | ✅ |
+| Two full chats in one window | – | ✅ |
+| PIN for single chats | – | ✅ |
+| Saved Messages sorted by type, with dates | – | ✅ |
+| Ghost mode, message history and filters | – | ✅ |
+| Automatic updates | ✅ | – |
+| Official support from Telegram | ✅ | – |
 
 ## Features
 
-This is the short list. [docs/features.md](docs/features.md) explains each one and
-where to find it.
+The people and messages in all pictures are made up.
 
-### New in AyraGram
+### Quick jump
 
-**Keep up with your chats**
+<img align="right" width="380" src="docs/screenshots/quick-jump.png" alt="Quick jump">
 
-| Feature | What it does |
+Press `Ctrl + Space` anywhere in the app and type a few letters.
+
+- Find chats, contacts, groups and channels
+- Open any setting without looking for its page
+- Do things straight away: switch between dark and light, mute or lock the open chat,
+  mark all chats as read, make a group
+- Go to your saved links, photos, files and notes
+- See your recent chats before you type
+- Search the text in all your messages
+
+Use the arrow keys and `Enter`. Press `Esc` to close it. Locked chats keep their names
+hidden here.
+
+<br clear="right">
+
+### Catch me up
+
+<img align="right" width="380" src="docs/screenshots/catch-me-up.png" alt="Catch me up">
+
+A chat with 20 or more new messages gets a **Catch me up** button. It puts the important
+things first:
+
+- Replies to you and mentions
+- Polls, and whether you voted
+- The most liked messages
+- Photos, videos, links and files
+- Who wrote the most, and since when
+
+Click anything to go to that message. Opening it does **not** mark the chat as read. It
+looks at up to 500 new messages, and it does not use an AI service.
+
+<br clear="right">
+
+### Waiting for you
+
+<img align="right" width="380" src="docs/screenshots/waiting-for-you.png" alt="Waiting for you">
+
+People who wrote last and did not get an answer from you in the last 30 days.
+
+- Answer from the list without opening the chat
+- Choose **No reply needed** to take someone off the list
+- Use **Mark all as read** to clear it
+- Open it with **Waiting** next to your folders or in the side menu
+
+It only shows private chats with people, not groups or bots.
+
+<br clear="right">
+
+### Snooze
+
+Mute only stops the sound, and an archived chat is easy to forget. Snooze hides a chat
+**and brings it back**.
+
+- Right-click a chat and choose **Snooze**
+- Pick tonight, in 3 hours, tomorrow, Monday or your own date and time
+- The chat leaves your list, stays quiet, and returns to the top by itself
+- Open **Snoozed** next to your folders to see these chats or bring one back now
+
+A snoozed chat can only come back while AyraGram is open.
+
+### Two chats side by side
+
+![Two chats side by side](docs/screenshots/two-chats.png)
+
+- Drag a chat from the list to the right side, or right-click it and choose
+  **Open on the Side**
+- Read and write in both
+- Drag the line between them to change their size
+
+It needs a wide window. Groups with topics cannot open on the side.
+
+### Organised Saved Messages
+
+![Organised Saved Messages](docs/screenshots/saved-messages.png)
+
+Your normal Saved Messages chat stays the same, with one row of tabs on top:
+
+- **Photos, Links, Files, Voice, Notes and Music**, each with a count
+- Everything grouped by date, such as Today, This week or October
+- One search for everything you saved
+- Click an item to see it in the chat, then go back to where you were
+
+### Chat Lock
+
+<img align="right" width="300" src="docs/screenshots/chat-lock.png" alt="Chat Lock">
+
+Put single chats behind a 4-digit PIN.
+
+- Hides the name, photo and messages in the chat list, search, forwarding and
+  notifications
+- Locks again when you leave the chat, or after 5 minutes away from the computer
+- Makes people wait after 5 wrong tries, up to one hour
+- Asks for the PIN before a lock can be removed
+- Change the PIN in **Settings > Privacy and Security > Chat Lock**
+
+It works on this computer only and is not encryption. A call from a locked person still
+shows their name.
+
+<br clear="right">
+
+### Voice and music player
+
+![Player](docs/screenshots/player.png)
+
+- A bar on top with the waveform. Drag it to go to any moment
+- Keeps playing when you open another chat, and shows in the list where the sound is from
+- A card with everything in the queue. The next voice message plays by itself
+- Speeds of 1x, 1.25x, 1.5x and 2x, volume, and 5-second skips
+- Repeat, shuffle and order for music, with cover pictures
+- A dot on voice messages you have not heard
+
+### Voice messages to text
+
+Press the small **→A** button on a voice message, or **Show text** in the player.
+
+By default this happens **on your computer** where your language is supported, using
+Telegram's speech models. They download when they are needed. People with Telegram Premium
+can choose cloud transcription instead.
+
+### Photo and video viewer
+
+- A soft, blurred background made from the photo itself
+- One bar for save, forward, select text, draw and rotate
+- Small previews for albums and a counter such as "Photo 3 of 5"
+- **New:** slideshow, mirror and flip, repeat video, 10-second skips, frame by frame, and
+  more keys. Press `F1` to see them all
+- Opens without a white flash
+
+### Calls
+
+![Calls](docs/screenshots/calls.png)
+
+- Cat ears around the photo, with a glow that follows the voice
+- Slide to answer, or click Accept or Decline
+- The microphone button fills up while you speak, so you know it can hear you
+- Full-window video, with your own picture in a corner
+- A small bar with mute and end call while you use other chats
+
+### Group calls
+
+![Group call](docs/screenshots/group-call.png)
+
+- People float around the room, and the person who speaks moves to the middle
+- Messages appear as speech bubbles over the person who wrote them
+- One large video with smaller ones beside it
+- A list of people that slides in, with an **Allow** button for raised hands
+- New screens for scheduled calls and for listeners who are muted
+
+### Notifications
+
+<img align="right" width="300" src="docs/screenshots/notifications.png" alt="Notifications">
+
+- Rounded cards with the photo, name, time and message
+- **Reply** and **Mark as read** when you point at one
+- **Hide all** when there are several
+- They slide in and make room for each other
+- Locked and snoozed chats stay private and quiet
+
+<br clear="right">
+
+## The new design
+
+Purple is the default. There is a dark and a light version of everything, and a Telegram
+blue theme for people who like the classic look.
+
+![Telegram blue theme](docs/screenshots/blue-theme.png)
+
+<details open>
+<summary><b>Everything that was redesigned</b></summary>
+
+| Part | What changed |
 | --- | --- |
-| **Quick jump** | Press `Ctrl + Space` and type to reach any chat, setting or action |
-| **Catch me up** | With 20 or more new messages, shows replies to you, polls, the most liked messages, photos, links and files first |
-| **Waiting for you** | Lists people who wrote last and have no answer yet, with a reply box and Mark all as read |
-| **Snooze** | Hides a chat until tonight, tomorrow, Monday or a time you pick |
-| **Two chats side by side** | Drag a chat to the side, or right-click it and choose Open on the Side |
-| **Organised Saved Messages** | Sorts what you saved into photos, links, files, voice, notes and music, with one search for all of it |
+| **Login** | A centred card, a QR code with the cat logo, real flags for every country, a new code page and smooth steps between pages |
+| **Chat list** | Rounded rows, larger photos, clearer names, short dates, purple media labels, and one line for groups with topics |
+| **Search bar** | Darker field with a purple outline, and a pencil button for a new message |
+| **Empty screen** | A cat that follows your mouse, blinks, sleeps and winks, with shortcuts to Search, Contacts and Saved Messages |
+| **Chat** | Your messages on the right, rounder bubbles, a soft glow behind the chat, the photo in the top bar |
+| **Message box** | A floating rounded box with a separate send and microphone button |
+| **Message buttons** | A heart, Reply, Forward and more, right beside the message you point at |
+| **Sending and deleting** | A sent text flies into its bubble, and a deleted message turns to dust |
+| **Side menu** | Large photo with a glow, clear groups, quick switches and a cat at the bottom |
+| **Settings** | The list on the left and the page on the right, in rounded cards, with search |
+| **Profiles** | Large photo with a glow, round buttons, cards, a music banner and the user, group or channel ID |
+| **Menus and pop-ups** | Rounder, cleaner and smoother |
+| **Viewer, calls and notifications** | New screens, described above |
 
-**Privacy**
+</details>
 
-| Feature | What it does |
+## Speed and memory
+
+- Scrolling glides instead of jumping with each step of the mouse wheel
+- One highlight follows your mouse through lists and menus
+- Animations follow the refresh rate of your screen
+- The photo viewer gives its memory back after you close it
+- Unused memory goes back to Windows when nobody uses the app for a while
+- A fault that filled the memory while the window was covered or the screen was off is fixed
+
+Measured on one computer with a 180 Hz screen while AyraGram was being made:
+
+| | Before | After |
+| --- | ---: | ---: |
+| Animation speed | about 120 per second | about 180 per second |
+| Memory after closing the photo viewer | 711 MB | 473 MB |
+| Memory after using many screens | 437–456 MB | 402–408 MB |
+
+Your numbers will differ. They depend on your computer and chats.
+
+## More tools
+
+These tools come from the project AyraGram is based on, credited in [NOTICE.md](NOTICE.md).
+Find them in **Settings > AyraGram Preferences**.
+
+<details open>
+<summary><b>Ghost mode</b></summary>
+
+- Do not send read, story, online or typing status
+- Go offline automatically
+- Mark a chat as read only when you answer or react
+- Send with a short delay, so that you do not appear online
+- Send without sound: never, in ghost mode, or always
+- A reminder before you open a story
+- The same settings for all accounts, or separate ones
+
+</details>
+
+<details open>
+<summary><b>Message history and filters</b></summary>
+
+- Keep messages that others delete, and earlier versions of edited ones (off by default)
+- Hide messages with your own rules, for all chats or only one
+- Shadow ban a person: you do not see their messages, and they are not blocked
+- Hide messages from people you blocked
+- Import and export your filters
+
+</details>
+
+<details open>
+<summary><b>Handy extras</b></summary>
+
+- **Streamer mode** keeps the window out of recordings and screen sharing
+- **Message Shot** turns selected messages into a picture, with a theme you choose
+- **Translation** with Telegram, Google, Yandex, Microsoft or your system
+- **Send confirmations** for stickers, GIFs, voice messages and round videos
+- **Message details**: dates, views, file size, resolution, bitrate and more
+- **IDs** of people, groups and channels, with one click to copy
+- **Account age** as an estimate
+- **Read up to here** for a single message
+- **Quick admin shortcuts** in groups you manage
+- **Better link previews** for some websites (off by default)
+- **Fewer distractions**: hide ads, stories, reactions, similar channels or premium statuses.
+  Ads are hidden by default
+
+</details>
+
+<details open>
+<summary><b>Look settings</b></summary>
+
+- Avatar corners from square to circle
+- Bubble roundness, bubble tails and message width
+- Your own monospace font
+- Marks or icons for deleted and edited messages
+- Seconds in message times
+- Notification counters, the app icon badge and the All Chats tab
+- Which items appear in the side menu, tray menu, message field and right-click menu
+
+</details>
+
+## Keyboard shortcuts
+
+| Keys | What they do |
 | --- | --- |
-| **Chat Lock** | Hides the name, photo and messages of single chats behind a 4-digit PIN |
+| `Ctrl + Space` | Quick jump |
+| `Ctrl + F` | Search |
+| `Alt + Up` / `Alt + Down` | Previous / next chat |
+| `Ctrl + Shift + Up` / `Ctrl + Shift + Down` | Previous / next folder |
+| `Ctrl + 0` | Saved Messages |
+| `Ctrl + J` | Contacts |
+| `Ctrl + 9` | Archive |
+| `Ctrl + L` | Lock the app, if you set a passcode |
+| `F1` in the viewer | All viewer keys |
 
-**Voice, music and calls**
+See [all shortcuts](docs/shortcuts.md), including those for photos and videos.
 
-| Feature | What it does |
+## Privacy and security
+
+- AyraGram has **no server of its own**, no statistics and no crash reports that are sent
+- Locks, snoozes and extra settings stay on your computer
+- Voice messages are turned into text on your computer where possible
+- Ghost mode and message history are off until you turn them on
+
+| Please know | |
 | --- | --- |
-| **New player** | Waveform, queue, speed, volume and 5-second skips for voice messages and music |
-| **Voice to text in the player** | Shows the text of a voice message while you listen |
-| **New call screens** | Redesigned calls, video calls and group calls that react to who is speaking |
+| Chat Lock is not encryption | It hides chats in the app, but not from someone who can copy your files |
+| Saved deleted messages are not encrypted | They are in the `tdata` folder on your computer |
+| Never share your `tdata` folder | Someone who has it may be able to use your account |
+| Some features contact other services | For example Google, if you choose it as your translator |
 
-**Look and feel**
+[PRIVACY.md](PRIVACY.md) lists everything that is stored and every service that is contacted.
+Found a security problem? Please report it privately, as described in
+[SECURITY.md](SECURITY.md).
 
-| Feature | What it does |
+## Build from source
+
+There is no ready-made download yet, so you build AyraGram yourself.
+
+### What you need
+
+| | |
 | --- | --- |
-| **Purple design** | Redesigned login, chat list, chats, menus, profile, settings, notifications and photo viewer, in dark and light |
-| **Telegram blue theme** | An extra theme if you like the classic colours |
-| **Buttons beside messages** | Reply, react and more when you point at a message |
-| **Smooth and light** | Smoother scrolling and animations, and unused memory is given back when the app is idle |
+| System | Windows 10 or 11, 64-bit |
+| Compiler | Visual Studio 2026 with the 14.44 toolset, MFC, ATL and Windows SDK 10.0.26100 |
+| Tools | Python 3.10 and Git |
+| Free disk space | About 100 GB. The libraries alone take about 50 GB |
+| Memory | 16 GB or more is a good idea |
+| Telegram keys | Your own free [API credentials](docs/api_credentials.md) |
 
-### Also included
+### Steps
 
-AyraGram also keeps the extra tools of the project it is based on, credited in
-[NOTICE.md](NOTICE.md):
+1. Read the [Windows guide](docs/building-win.md). It lists the exact Visual Studio parts.
+2. Make an empty folder with a short path, such as `D:\TBuild`, and open the Visual Studio
+   terminal there as the guide describes.
+3. Get the code and build the libraries. This takes hours, but only the first time.
 
-- **Ghost mode:** choose whether to send read, story, online and typing status.
-- **Message history:** save deleted messages and earlier versions of edited ones.
-- **Message filters:** hide messages with your own rules, or shadow ban a person.
-- **Streamer mode:** keep the app window out of screen recordings and sharing.
-- **Message Shot:** turn selected messages into a neat picture.
-- **Translation:** Telegram, Google, Yandex, Microsoft or your system.
-- **Details:** user and chat IDs, message details and approximate account age.
-- **No ads**, and send confirmations for stickers, GIFs, voice and round videos.
-- **Many look settings:** avatar corners, bubble radius, message width, fonts, and
-  which buttons and menu items to show.
+   ```bat
+   git clone --recursive https://github.com/Ansh-Vortex/AyraGram.git tdesktop
+   tdesktop\Telegram\build\prepare\win.bat
+   ```
 
-You also get the usual Telegram Desktop features, such as folders, topics, stickers,
-bots and several accounts.
+4. Set up the project with your own keys.
 
-## Screenshots
+   ```bat
+   cd tdesktop\Telegram
+   configure.bat x64 -D TDESKTOP_API_ID=YOUR_API_ID -D TDESKTOP_API_HASH=YOUR_API_HASH
+   ```
 
-These are made-up people and messages.
+5. Build the app.
 
-| Quick jump | Catch me up |
-| --- | --- |
-| ![Quick jump](docs/screenshots/quick-jump.png) | ![Catch me up](docs/screenshots/catch-me-up.png) |
-| **Two chats side by side** | **Waiting for you** |
-| ![Two chats](docs/screenshots/two-chats.png) | ![Waiting for you](docs/screenshots/waiting-for-you.png) |
-| **Saved Messages** | **Chat Lock** |
-| ![Saved Messages](docs/screenshots/saved-messages.png) | ![Chat Lock](docs/screenshots/chat-lock.png) |
-| **Calls** | **Group calls** |
-| ![Calls](docs/screenshots/calls.png) | ![Group call](docs/screenshots/group-call.png) |
-| **Notifications** | **Telegram blue theme** |
-| ![Notifications](docs/screenshots/notifications.png) | ![Blue theme](docs/screenshots/blue-theme.png) |
+   ```bat
+   cd ..
+   cmake --build out --config Release --target Telegram
+   ```
 
-## Build it
+The finished app is `out\Release\AyraGram.exe`.
 
-There is no ready-made download yet, so you build AyraGram from source.
+**Tip:** if the compiler runs out of memory, run `set _CL_=/MP4` first. For quicker test
+builds, add `-D AYRA_FAST_LINK=ON` to step 4. More help is in
+[Questions and answers](docs/faq.md).
 
-You need Windows 10 or 11 (64-bit), Visual Studio, Python 3.10, Git, a lot of free
-disk space, and your own Telegram [API credentials](docs/api_credentials.md).
-The first build takes hours because it also builds Qt and the other libraries.
+There are guides for [Linux](docs/building-linux.md) and [macOS](docs/building-mac.md), but
+AyraGram is only tested on Windows.
 
-```bat
-git clone --recursive https://github.com/Ansh-Vortex/AyraGram.git tdesktop
-tdesktop\Telegram\build\prepare\win.bat
-cd tdesktop\Telegram
-configure.bat x64 -D TDESKTOP_API_ID=YOUR_API_ID -D TDESKTOP_API_HASH=YOUR_API_HASH
+## Project structure
+
+```text
+AyraGram
+├── Telegram
+│   ├── SourceFiles
+│   │   ├── ayra          AyraGram's own features and settings
+│   │   ├── dialogs       chat list
+│   │   ├── history       messages and the open chat
+│   │   ├── calls         calls and group calls
+│   │   ├── media         player and viewer
+│   │   └── ...           the rest of the app
+│   ├── Resources         icons, texts and themes
+│   ├── lib_ui            shared interface parts
+│   └── build             scripts for libraries and releases
+├── cmake                 build settings
+├── docs                  guides and pictures
+└── tools                 checks for the code
 ```
 
-Read the full [Windows guide](docs/building-win.md) first. It lists the exact
-Visual Studio parts and the terminal to use. Guides for [Linux](docs/building-linux.md)
-and [macOS](docs/building-mac.md) are included, but AyraGram is only tested on Windows.
+AyraGram is written in C++20 with Qt 6.12 and built with CMake.
+[How the code is organised](docs/architecture.md) shows which file belongs to which feature.
 
-## Guides
+## Documentation
 
-| Page | What it is for |
+| For everyone | For developers |
 | --- | --- |
-| [Features](docs/features.md) | Every feature and where to find it |
-| [Keyboard shortcuts](docs/shortcuts.md) | The keys you can use |
-| [Questions and answers](docs/faq.md) | Common questions and problems |
-| [Privacy](PRIVACY.md) | What is stored and which services are contacted |
-| [Security](SECURITY.md) | How to report a security problem |
-| [How the code is organised](docs/architecture.md) | Where to start in the code |
-| [Contributing](CONTRIBUTING.md) | How to report bugs and send changes |
-| [Changelog](CHANGELOG.md) | What changed |
-| [Getting help](SUPPORT.md) | Where to ask |
+| [All features](docs/features.md) | [Contributing](CONTRIBUTING.md) |
+| [Keyboard shortcuts](docs/shortcuts.md) | [How the code is organised](docs/architecture.md) |
+| [Questions and answers](docs/faq.md) | [Build on Windows](docs/building-win.md) |
+| [Privacy](PRIVACY.md) | [API credentials](docs/api_credentials.md) |
+| [Getting help](SUPPORT.md) | [Code style](REVIEW.md) |
+| [Changelog](CHANGELOG.md) | [Security policy](SECURITY.md) |
 
-## Help out
+## Contributing
 
-Bug reports, ideas and pull requests are welcome. Start with
-[CONTRIBUTING.md](CONTRIBUTING.md) and follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+Bug reports, ideas and pull requests are welcome, also from beginners.
 
-## Good to know
+1. Look through the [open issues](https://github.com/Ansh-Vortex/AyraGram/issues), or
+   [open a new one](https://github.com/Ansh-Vortex/AyraGram/issues/new/choose).
+2. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you change the code.
+3. Run `python tools/check_repo.py`, then open a pull request.
 
-AyraGram is not made or endorsed by Telegram. Some features, such as ghost mode,
-keeping deleted messages and hiding ads, are not in the official apps and may go
-against Telegram's [API terms](https://core.telegram.org/api/terms). Use them at your
-own risk.
+Everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-## Licence
+## Questions
 
-AyraGram is free software under the [GNU GPL v3](LICENSE), with the OpenSSL
-exception in [LEGAL](LEGAL). It is built on the work of other projects, credited
-in [NOTICE.md](NOTICE.md).
+<details>
+<summary><b>Is this made by Telegram?</b></summary>
+
+No. AyraGram is an independent project that uses Telegram's public API.
+
+</details>
+
+<details>
+<summary><b>Can my account be banned?</b></summary>
+
+Nobody can promise that it is safe. Telegram allows other apps, but some features may go
+against its rules. See the [disclaimer](#disclaimer).
+
+</details>
+
+<details>
+<summary><b>Do locks and snoozes work on my phone?</b></summary>
+
+No. They stay on the computer where you set them.
+
+</details>
+
+<details>
+<summary><b>I forgot my Chat Lock PIN</b></summary>
+
+Log out of that account in AyraGram and log in again. That removes its locks.
+
+</details>
+
+<details>
+<summary><b>Does it update itself?</b></summary>
+
+No. Get the newest code and build it again.
+
+</details>
+
+More answers are in [docs/faq.md](docs/faq.md).
+
+## Disclaimer
+
+AyraGram is not made, endorsed or supported by Telegram. Some features, such as ghost mode,
+keeping deleted messages and hiding ads, are not in the official apps and may go against
+Telegram's [API terms](https://core.telegram.org/api/terms). You use them at your own risk.
+The app comes without any warranty, as the licence explains.
+
+## Licence and credits
+
+AyraGram is free software under the [GNU GPL v3](LICENSE), with the OpenSSL exception in
+[LEGAL](LEGAL). You may use, study, change and share it. If you share a changed version, you
+must share its source code under the same licence.
+
+It builds on the work of Telegram Desktop and other open source projects. They are all
+credited in [NOTICE.md](NOTICE.md).
+
+<div align="center">
+  <br>
+  <img src="Telegram/Resources/art/icon256.png" width="56" alt="AyraGram cat">
+  <p><a href="#overview">Back to top</a></p>
+</div>
