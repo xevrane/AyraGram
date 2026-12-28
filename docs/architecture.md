@@ -35,6 +35,7 @@ These are in `Telegram/SourceFiles/ayra`.
 | `ui/ayra_icon_picker` | The app icon chooser |
 | `ui/ayra_quick_jump` | Quick jump |
 | `ui/ayra_catch_up` | Catch me up |
+| `ui/ayra_updater` | Updates from GitHub |
 | `ui/ayra_later` | Snooze and Waiting for you |
 | `ui/ayra_saved` | Organised Saved Messages |
 | `ui/ayra_list` | The list that quick jump, catch up and Saved Messages share |

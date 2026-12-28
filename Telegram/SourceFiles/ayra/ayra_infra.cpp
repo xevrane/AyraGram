@@ -9,6 +9,7 @@
 #include "ayra/data/ayra_database.h"
 #include "ayra/features/translator/ayra_translator.h"
 #include "ayra/ui/ayra_logo.h"
+#include "ayra/ui/ayra_updater.h"
 #include "ayra/ayra_settings.h"
 #include "ayra/ayra_ui_settings.h"
 #include "ayra/ayra_worker.h"
@@ -58,6 +59,7 @@ void init() {
 	InitIcon();
 	InitWorker();
 	InitTranslator();
+	Ayra::Updater::Start();
 }
 
 } // namespace AyraInfra

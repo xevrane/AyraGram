@@ -115,6 +115,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 // AyraGram includes
 #include "ayra/ayra_settings.h"
+#include "ayra/ui/ayra_updater.h"
 #include "ayra/utils/telegram_helpers.h"
 #include "base/platform/base_platform_haptic.h"
 
@@ -557,6 +558,12 @@ Widget::Widget(
 			checker.ready()
 		) | rpl::on_next([=] {
 			checkUpdateStatus();
+		}, lifetime());
+	} else if (_layout != Layout::Child) {
+		Ayra::Updater::StatusValue(
+		) | rpl::map(Ayra::Updater::BarText) | rpl::distinct_until_changed(
+		) | rpl::on_next([=](const QString &text) {
+			showAyraUpdate(text);
 		}, lifetime());
 	}
 
@@ -2831,6 +2838,34 @@ void Widget::checkUpdateStatus() {
 			return;
 		}
 		_updateTelegram.destroy();
+	}
+	updateControlsGeometry();
+}
+
+void Widget::showAyraUpdate(const QString &text) {
+	if (text.isEmpty()) {
+		if (!_updateTelegram) {
+			return;
+		}
+		_updateTelegram.destroy();
+	} else if (_updateTelegram) {
+		_updateTelegram->setText(text);
+		return;
+	} else {
+		_updateTelegram.create(
+			this,
+			text,
+			st::dialogsUpdateButton,
+			st::dialogsInstallUpdate,
+			st::dialogsInstallUpdateOver,
+			true);
+		_updateTelegram->show();
+		_updateTelegram->setClickedCallback([=] {
+			Ayra::Updater::Act(&controller()->window());
+		});
+		if (_connecting) {
+			_connecting->raise();
+		}
 	}
 	updateControlsGeometry();
 }

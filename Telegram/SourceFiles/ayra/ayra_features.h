@@ -35,6 +35,8 @@ struct Data {
 	rpl::variable<bool> quietHours = false;
 	rpl::variable<int> quietFrom = 22 * 60; // Minutes from midnight.
 	rpl::variable<int> quietTill = 7 * 60;
+
+	rpl::variable<bool> autoUpdate = true;
 };
 
 [[nodiscard]] Data &Get();

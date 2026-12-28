@@ -20,6 +20,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 namespace Dialogs {
 namespace {
 
+// The purple of AyraGram, in every theme.
+constexpr auto kUpdateFrom = QColor(0x8b, 0x63, 0xf1);
+constexpr auto kUpdateTill = QColor(0xb0, 0x8c, 0xff);
+
 [[nodiscard]] QImage UpdateIcon() {
 	const auto iconSize = st::dialogsInstallUpdateIconSize;
 	const auto ratio = style::DevicePixelRatio();
@@ -95,7 +99,7 @@ BottomButton::BottomButton(
 		) | rpl::on_next([this] {
 			_quiet = !Ui::IsLightBackground(st::dialogsBg->c);
 			_textIcon = _quiet
-				? style::colorizeImage(UpdateIcon(), st::groupCallLive1)
+				? style::colorizeImage(UpdateIcon(), kUpdateFrom)
 				: UpdateIcon();
 		}, lifetime());
 	}
@@ -144,8 +148,8 @@ void BottomButton::paintEvent(QPaintEvent *e) {
 	} else if (_hasTextIcon) {
 		auto gradient = QLinearGradient(0, 0, width(), 0);
 		gradient.setStops({
-			{ 0., st::groupCallLive1->c },
-			{ 1., st::groupCallLive2->c },
+			{ 0., kUpdateFrom },
+			{ 1., kUpdateTill },
 		});
 		p.fillRect(r, QBrush(std::move(gradient)));
 		if (over) {
@@ -185,8 +189,8 @@ void BottomButton::paintEvent(QPaintEvent *e) {
 				const auto left = rect.x() + iconSize.width() + skip;
 				auto gradient = QLinearGradient(left, 0, left + textWidth, 0);
 				gradient.setStops({
-					{ 0., st::groupCallLive1->c },
-					{ 1., st::groupCallLive2->c },
+					{ 0., kUpdateFrom },
+					{ 1., kUpdateTill },
 				});
 				p.setPen(QPen(QBrush(std::move(gradient)), 1.));
 			}

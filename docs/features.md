@@ -128,6 +128,8 @@ while, it gives unused memory back to Windows.
 - **Other > Backup** saves your AyraGram settings to a file and loads them on another
   computer. The file has no messages, accounts or PIN. It can have the IDs of chats with
   their own ghost rules, so keep it to yourself.
+- **Updates** on the first page of AyraGram Preferences looks for new versions. When there is one, a
+  button below the chats shows it too. Nothing is installed without your OK.
 - **About AyraGram** shows the version, what is new and the keyboard shortcuts.
 
 ## Ghost mode

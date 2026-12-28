@@ -35,7 +35,8 @@ Windows may show **Windows protected your PC**, because the app is not signed by
 that Windows knows. Check that you got the file from this page, then choose **More info** and
 **Run anyway**. Each release lists SHA-256 checksums, so you can check your file.
 
-AyraGram does not update itself. See [how to update](docs/faq.md#does-it-update-itself).
+AyraGram tells you when there is a new version and installs it when you agree. Versions up to
+7.5.2 can't do this yet, so [update them by hand](docs/faq.md#does-it-update-itself) once.
 
 ## Overview
 
@@ -100,7 +101,7 @@ It takes the full Telegram Desktop app and changes three things:
 | PIN for single chats | – | ✅ |
 | Saved Messages sorted by type, with dates | – | ✅ |
 | Ghost mode, message history and filters | – | ✅ |
-| Automatic updates | ✅ | – |
+| Updates inside the app | ✅ | ✅ |
 | Official support from Telegram | ✅ | – |
 
 ## Features
@@ -551,7 +552,8 @@ Log out of that account in AyraGram and log in again. That removes its locks.
 <details>
 <summary><b>Does it update itself?</b></summary>
 
-No. Download the newest version and install it over the old one. Your login stays.
+Yes, from version 7.5.3 on. It tells you about a new version, and installs it when you agree. Your
+login and settings stay. Older versions need the newest setup file once.
 
 </details>
 

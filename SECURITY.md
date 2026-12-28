@@ -45,5 +45,5 @@ These are how the features work today, not bugs:
   files, and other devices on your account do not know about it.
 - **Kept deleted and edited messages are not encrypted.** They are stored in
   `tdata/ayradata.db` on your computer.
-- **There is no automatic update.** You have to install new
-  versions yourself.
+- **Updates need your OK.** AyraGram tells you about new versions, but does not
+  install them by itself. It only accepts updates with the project's own signature.

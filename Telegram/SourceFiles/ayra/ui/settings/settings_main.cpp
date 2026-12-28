@@ -7,6 +7,9 @@
 #include "ayra/ui/settings/settings_main.h"
 
 #include "lang_auto.h"
+#include "ayra/ayra_features.h"
+#include "ayra/ui/ayra_updater.h"
+#include "ayra/ui/settings/ayra_info_switch.h"
 #include "ayra/ui/settings/settings_about.h"
 #include "ayra/ui/settings/settings_appearance.h"
 #include "ayra/ui/settings/settings_ayra.h"
@@ -26,6 +29,7 @@
 #include "ui/widgets/labels.h"
 #include "ui/wrap/vertical_layout.h"
 #include "ui/painter.h"
+#include "ui/vertical_list.h"
 #include "window/window_session_controller.h"
 
 #include "styles/style_ayra_icons.h"
@@ -144,6 +148,38 @@ void BuildCategories(SectionBuilder &builder) {
 	});
 }
 
+void BuildUpdates(SectionBuilder &builder) {
+	if (!Ayra::Updater::Supported()) {
+		return;
+	}
+	const auto controller = builder.controller();
+
+	builder.addSkip();
+	builder.addDivider();
+	builder.addSkip();
+	builder.addSubsectionTitle(rpl::single(u"Updates"_q));
+	builder.addButton({
+		.id = u"ayra/checkUpdates"_q,
+		.title = rpl::single(u"Check for updates"_q),
+		.st = &st::settingsButtonNoIcon,
+		.label = Ayra::Updater::StatusValue(
+		) | rpl::map(Ayra::Updater::SettingsText),
+		.onClick = [=] { Ayra::Updater::Act(&controller->window()); },
+		.keywords = { u"version"_q, u"new"_q, u"download"_q },
+	});
+	AyraBuilder::AddFeatureSwitch(
+		builder,
+		u"ayra/autoUpdate"_q,
+		u"Check by itself"_q,
+		u"A few times a day, while the app is open."_q,
+		Ayra::Features::Get().autoUpdate);
+	builder.addSkip();
+	builder.addDividerText(rpl::single(
+		u"Updates come from the AyraGram page on GitHub. GitHub sees your IP"
+			" address, but not your Telegram account. Nothing is installed"
+			" without your OK."_q));
+}
+
 const auto kMeta = BuildHelper({
 	.id = AyraMain::Id(),
 	.parentId = MainId(),
@@ -154,6 +190,7 @@ const auto kMeta = BuildHelper({
 	builder.addSkip();
 	BuildVersionInfo(builder);
 	BuildCategories(builder);
+	BuildUpdates(builder);
 });
 
 } // namespace

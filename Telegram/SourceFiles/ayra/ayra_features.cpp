@@ -39,6 +39,7 @@ void Enumerate(Data &data, Callback &&callback) {
 	callback(u"quietHours"_q, data.quietHours);
 	callback(u"quietFrom"_q, data.quietFrom);
 	callback(u"quietTill"_q, data.quietTill);
+	callback(u"autoUpdate"_q, data.autoUpdate);
 }
 
 void Read(const QJsonValue &from, rpl::variable<bool> &to) {

@@ -3,6 +3,14 @@
 This file lists what changed in AyraGram. Changes in the Telegram Desktop version it is
 based on are in [changelog.txt](changelog.txt).
 
+## 7.5.3 (December 2026)
+
+### Added
+
+- Updates inside the app, for the setup and the portable version. AyraGram tells you about a new
+  version, downloads it when you agree, checks its signature and restarts
+- **Updates** in AyraGram Preferences, to check by hand or turn the automatic check off
+
 ## 7.5.2 (26 December 2026)
 
 Based on Telegram Desktop 7.5.1.
