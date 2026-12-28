@@ -2,6 +2,8 @@
   <img src="docs/screenshots/banner.png" alt="AyraGram, a clean, modern Telegram app for your desktop">
   <br><br>
   <p>
+    <a href="https://github.com/xevrane/AyraGram/releases/latest"><img src="https://img.shields.io/github/v/release/xevrane/AyraGram?label=release&color=8b6cf0" alt="Newest release"></a>
+    <a href="https://github.com/xevrane/AyraGram/releases"><img src="https://img.shields.io/github/downloads/xevrane/AyraGram/total?color=8b6cf0" alt="Downloads"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPLv3-8b6cf0" alt="Licence: GPLv3"></a>
     <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-8b6cf0" alt="Platform: Windows 10 and 11">
     <img src="https://img.shields.io/badge/C%2B%2B-20-8b6cf0" alt="C++ 20">
