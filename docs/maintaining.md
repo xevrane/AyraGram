@@ -37,15 +37,30 @@ approvals to 1.
 3. Make the setup file with [Inno Setup](https://jrsoftware.org/isinfo.php) 6:
 
    ```bat
-   ISCC.exe /DMyAppVersion=7.5.2 /DMyAppVersionFull=7.5.2 /DMyBuildTarget=win64 ^
+   ISCC.exe /DMyAppVersion=7.5.3 /DMyAppVersionFull=7.5.3 /DMyBuildTarget=win64 ^
      /DReleasePath=D:\TBuild\tdesktop\out\Release ^
-     /DMyOutputBaseFilename=AyraGram-7.5.2-windows-x64-setup ^
+     /DMyOutputBaseFilename=AyraGram-7.5.3-windows-x64-setup ^
      /OD:\TBuild\release Telegram\build\setup.iss
    ```
 
-4. Make the portable zip with `AyraGram.exe`, `modules`, `LICENSE`, `LEGAL` and `NOTICE.md`.
-   **Never include your `tdata` folder.** It holds your login.
+4. Make the portable zip with the script below. It adds a signed list of the files, because the
+   updater in the app uses this zip and only accepts this signature. The script never packs the
+   `tdata` folder, which holds your login.
+
+   ```bash
+   python tools/make_update.py out/Release path/to/release --key path/to/private-key.pem
+   ```
 5. Install, open, update and remove the setup version. Open the portable version from an empty
    folder. Both must show the login page.
-6. Create a release with a new tag such as `v7.5.2`. Add both files and their SHA-256 checksums.
+6. Create a release with a new tag such as `v7.5.3`. Add both files and their SHA-256 checksums.
+   Don't rename the zip, and don't mark the release as a pre-release. Otherwise the app does not
+   find it.
 7. Download both files again and compare the checksums.
+8. Update the last release from inside the app, once installed with setup and once portable.
+
+**Keep a safe, private copy of the update key.** Without it, the apps people have can't update to a
+new version. Its public half is `kPublicKey` in `Telegram/SourceFiles/ayra/ui/ayra_updater.cpp`.
+
+To try an update before the release, set the environment variable `AYRA_UPDATE_TEST` to a server on
+the same computer, such as `http://127.0.0.1:8765/`. It must answer `latest` like GitHub does. The
+signature is still checked.

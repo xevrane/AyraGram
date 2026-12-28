@@ -52,7 +52,15 @@ Plugins made for other apps do not work in AyraGram.
 
 ### Does it update itself?
 
-No. Close AyraGram fully first, also in the tray, then:
+Yes, from version 7.5.3 on, for the setup and the portable version. When there is a new version,
+a window and a button below the chats tell you. AyraGram downloads it when you agree, checks its
+signature and restarts. Your login and settings stay.
+
+You can look for updates yourself, or turn the automatic check off, in
+**Settings > AyraGram Preferences > Updates**.
+
+Version 7.5.2 and older can't do this. To update them, or if an update does not work, close
+AyraGram fully first, also in the tray, then:
 
 - **Installed with setup:** run the newest setup file. Your login stays.
 - **Portable:** replace the files from the newest zip and keep your `tdata` folder. It holds

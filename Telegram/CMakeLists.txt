@@ -207,6 +207,8 @@ set(ayragram_files
         ayra/ui/ayra_logo.h
         ayra/ui/toasts.cpp
         ayra/ui/toasts.h
+        ayra/ui/ayra_updater.cpp
+        ayra/ui/ayra_updater.h
         ayra/ui/ayra_userpic.cpp
         ayra/ui/ayra_userpic.h
         ayra/ui/utils/ayra_profile_values.cpp
@@ -3215,6 +3217,7 @@ if (WIN32)
         target_link_options(Telegram PRIVATE /SUBSYSTEM:WINDOWS,6.01)
     endif()
 
+    target_link_libraries(Telegram PRIVATE Dnsapi)
     target_link_options(Telegram PRIVATE /PDBPAGESIZE:8192)
 elseif (APPLE)
     if (NOT DESKTOP_APP_USE_PACKAGED)
@@ -3471,6 +3474,7 @@ if (MSVC)
             /DELAYLOAD:oleaut32.dll
             /DELAYLOAD:shlwapi.dll
             /DELAYLOAD:iphlpapi.dll
+            /DELAYLOAD:dnsapi.dll
             /DELAYLOAD:gdiplus.dll
             /DELAYLOAD:version.dll
             /DELAYLOAD:dwmapi.dll

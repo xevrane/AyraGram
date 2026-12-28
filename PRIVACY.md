@@ -1,7 +1,7 @@
 # Privacy
 
 AyraGram has no server of its own. It does not collect statistics, and it does not send
-crash reports.
+crash reports. It asks GitHub for new versions, and you can turn that off.
 
 This page describes AyraGram as built from this repository. Telegram has its own
 [privacy policy](https://telegram.org/privacy) for your account and messages.
@@ -17,6 +17,7 @@ AyraGram keeps its data in the `tdata` folder.
 | Saved deleted and edited messages, if turned on | `ayradata.db` | Not encrypted |
 | Feature switches and quiet hours | `ayra_features.json` | Not encrypted |
 | Ghost rules for chats, timers, and chats you read without telling | `ayra_ghost.json` | IDs and times only, no messages. Not encrypted |
+| When AyraGram last looked for an update | `ayra_update.json` | Times only. Not encrypted |
 | Which chats are locked, and your PIN | `ayra_chat_lock.json` | The PIN is stored as a salted hash; the list of chats is not encrypted |
 
 **Never share your `tdata` folder.** Someone who has it may be able to use your account.
@@ -33,6 +34,7 @@ contacts these other services for these features:
 | --- | --- | --- | --- |
 | Google, Yandex or Microsoft | You choose it as Translation Provider and translate | The text to translate | Keep Telegram as the provider, which is the default |
 | Apple iTunes search | A song on a profile has no cover | The artist and song name | Turn on Reduce Network Activity |
+| GitHub | A few times a day while the app is open, and when you update | A question for the newest version | Turn off **Check by itself** under **Updates**, or turn on Reduce Network Activity |
 | dpaste.com | You publish or import filters with a link | The filters, which anyone with the link can read | Use the clipboard instead |
 
 These services also see your internet address, like any website you visit.
