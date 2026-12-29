@@ -12,12 +12,16 @@ based on are in [changelog.txt](changelog.txt).
 - Lists, tables, formulas, headings and hidden sections in messages without Premium. Telegram keeps
   the rich form for Premium accounts, so AyraGram sends them as neat normal text
 - Folder tags in the chat list with **Local Telegram Premium**
+- The crystal cat is also in replies, the side menu, Settings and the chat preview
 
 ### Changed
 
 - Your text now flies from the field into its bubble in wide windows too, and new messages slide in
   more softly
-- Downloads and uploads get to full speed sooner, and uploads send more at once on a fast connection
+- Downloads and uploads ask for more at once, which helps on fast connections
+- Chats you left long ago no longer stay ready in memory, and unused memory goes back to Windows
+  again and again while the app is in the background
+- **AyraGram Preferences** in Settings has the cat logo instead of a star
 - The **Message** button on a profile looks like the buttons beside it
 - **Local Telegram Premium** no longer raises limits that Telegram checks itself, such as the
   length of a message or the size of a file. Those messages failed before

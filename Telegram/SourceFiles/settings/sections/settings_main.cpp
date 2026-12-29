@@ -94,6 +94,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_settings.h"
 
 // AyraGram includes
+#include "ayra/ui/ayra_owner.h"
 #include "ayra/ui/ayra_panels.h"
 #include "ayra/ui/settings/settings_main.h"
 #include "ayra/ui/utils/ayra_profile_values.h"
@@ -135,6 +136,7 @@ private:
 	Ayra::PhotoGlow _glow;
 	Info::Profile::EmojiStatusPanel _emojiStatusPanel;
 	Info::Profile::Badge _badge;
+	base::unique_qptr<Ayra::OwnerMark> _owner;
 
 	object_ptr<Ui::UserpicButton> _userpic;
 	object_ptr<Ui::FlatLabel> _name = { nullptr };
@@ -183,6 +185,13 @@ Cover::Cover(
 , _id(this, st::defaultFlatLabel, st::popupMenuWithIcons)
 , _username(this, st::infoProfileMegagroupCover.status) {
 	_user->updateFull();
+
+	if (Ayra::IsOwner(_user)) {
+		_owner = base::make_unique_q<Ayra::OwnerMark>(
+			this,
+			st::infoProfileCover.name.style.font->height);
+		_owner->show();
+	}
 
 	_name->setSelectable(true);
 	_name->setContextCopyText(tr::lng_profile_copy_fullname(tr::now));
@@ -333,11 +342,20 @@ void Cover::refreshNameGeometry(int newWidth) {
 	if (const auto width = _badge.widget() ? _badge.widget()->width() : 0) {
 		nameWidth -= st::infoVerifiedCheckPosition.x() + width;
 	}
+	const auto ownerSkip = _owner ? _owner->width() : 0;
+	nameWidth -= ownerSkip;
 	_name->resizeToNaturalWidth(nameWidth);
 	if (_centered) {
 		nameLeft = (newWidth
 			- _name->width()
 			- (nameWidthFull - nameWidth)) / 2;
+	}
+	if (_owner) {
+		_owner->moveToLeft(
+			nameLeft,
+			nameTop + (_name->height() - _owner->height()) / 2,
+			newWidth);
+		nameLeft += ownerSkip;
 	}
 	_name->moveToLeft(nameLeft, nameTop, newWidth);
 	const auto badgeLeft = nameLeft + _name->width();
@@ -406,7 +424,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
 	Ayra::TagRow(builder.addSectionButton({
 		.title = tr::ayra_AyraPreferences(),
 		.targetSection = AyraMain::Id(),
-		.icon = { &st::menuIconPremium },
+		.icon = { &st::menuIconAyra },
 		.keywords = { u"ayra"_q },
 	}), AyraMain::Id());
 	builder.addSkip();

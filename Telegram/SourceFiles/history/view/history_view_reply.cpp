@@ -43,6 +43,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 // AyraGram includes
 #include "ayra/ayra_settings.h"
+#include "ayra/features/message_shot/message_shot.h"
+#include "ayra/ui/ayra_owner.h"
 
 
 namespace HistoryView {
@@ -705,6 +707,11 @@ void Reply::updateName(
 	if (sender) {
 		_nameVersion = sender->nameVersion();
 	}
+	if (!Ayra::IsOwner(sender)) {
+		_ownerIcon = nullptr;
+	} else if (!_ownerIcon) {
+		_ownerIcon = std::make_unique<Ayra::OwnerIcon>();
+	}
 	const auto nameMaxWidth = previewSkip
 		+ _name.maxWidth()
 		+ nameIconsSkip();
@@ -746,7 +753,14 @@ int Reply::nameIconsSkip() const {
 	return (_hasQuoteIcon
 		? st::messageTextStyle.blockquote.icon.width()
 		: 0)
-		+ (_hasBackgroundEmoji ? st::messageGiftIconSkip : 0);
+		+ (_hasBackgroundEmoji ? st::messageGiftIconSkip : 0)
+		+ ownerIconSkip();
+}
+
+int Reply::ownerIconSkip() const {
+	return _ownerIcon
+		? Ayra::OwnerIcon::Skip(st::semiboldFont->height)
+		: 0;
 }
 
 int Reply::previewSkip() const {
@@ -1020,6 +1034,17 @@ void Reply::paint(
 			const auto namew = textw - previewSkip - nameIconsSkip();
 			auto firstLineSkip = _nameTwoLines ? 0 : previewSkip;
 			if (namew > 0) {
+				if (_ownerIcon) {
+					_ownerIcon->paint(
+						p,
+						QPoint(
+							x + st::historyReplyPadding.left() + previewSkip,
+							y + st::historyReplyPadding.top()),
+						st::semiboldFont->height,
+						crl::guard(view, [=] { view->repaint(); }),
+						(context.paused
+							|| AyraFeatures::MessageShot::isTakingShot()));
+				}
 				p.setPen(!inBubble
 					? st->msgImgReplyBarColor()->c
 					: (colorCollectible || colorIndexPlusOne)
@@ -1030,7 +1055,10 @@ void Reply::paint(
 					: stm->msgServiceFg->c);
 				_name.drawLeftElided(
 					p,
-					x + st::historyReplyPadding.left() + previewSkip,
+					(x
+						+ st::historyReplyPadding.left()
+						+ previewSkip
+						+ ownerIconSkip()),
 					y + st::historyReplyPadding.top(),
 					namew,
 					w + 2 * x,

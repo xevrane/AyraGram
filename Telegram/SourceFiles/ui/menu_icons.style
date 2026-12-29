@@ -154,6 +154,7 @@ menuIconNews: icon {{ "menu/news-24x24", menuIconColor }};
 menuIconBot: icon {{ "menu/bot", menuIconColor }};
 menuIconBotCommands: icon {{ "menu/bot_commands", menuIconColor }};
 menuIconPremium: icon {{ "menu/premium", menuIconColor }};
+menuIconAyra: icon {{ "ayra/logo", menuIconColor }};
 menuIconShop: icon {{ "menu/shop", menuIconColor }};
 menuIconIpAddress: icon {{ "menu/ip_address", menuIconColor }};
 menuIconAddress: icon {{ "menu/payment_address", menuIconColor }};

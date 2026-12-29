@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "ayra/utils/server_premium.h"
 #include "ayra/ui/ayra_ghost.h"
+#include "ayra/ui/ayra_memory.h"
 #include "ayra/ui/ayra_chat_bar.h"
 #include "ayra/ui/ayra_compose_box.h"
 #include "ayra/ui/ayra_empty_chat.h"
@@ -4018,6 +4019,7 @@ void HistoryWidget::setHistory(History *history) {
 		_historySponsoredPreloading.destroy();
 		const auto wasHistory = base::take(_history);
 		const auto wasMigrated = base::take(_migrated);
+		Ayra::ChatHidden(wasHistory);
 		unloadHeavyViewParts(wasHistory);
 		unloadHeavyViewParts(wasMigrated);
 		if (const auto wasCreatingBotTopic = base::take(_creatingBotTopic).get()) {
@@ -4029,6 +4031,7 @@ void HistoryWidget::setHistory(History *history) {
 	}
 	if (history) {
 		_history = history;
+		Ayra::ChatShown(_history);
 		_migrated = _history ? _history->migrateFrom() : nullptr;
 		registerDraftSource();
 		if (_history) {

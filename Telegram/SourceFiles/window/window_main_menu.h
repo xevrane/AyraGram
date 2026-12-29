@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #pragma once
 
+#include "ayra/ui/ayra_owner.h"
 #include "ayra/ui/ayra_panels.h"
 #include "base/binary_guard.h"
 #include "base/object_ptr.h"
@@ -69,6 +70,7 @@ private:
 	}
 
 	void moveBadge();
+	[[nodiscard]] int nameLeft() const;
 	void setupUserpicButton();
 	void setupAccounts();
 	void setupAccountsToggle();
@@ -93,6 +95,7 @@ private:
 	Ui::Text::String _name;
 	int _nameVersion = 0;
 	Ayra::PhotoGlow _glow;
+	base::unique_qptr<Ayra::OwnerMark> _owner;
 	object_ptr<ToggleAccountsButton> _toggleAccounts;
 	object_ptr<Ui::FlatLabel> _setEmojiStatus;
 	std::unique_ptr<Info::Profile::EmojiStatusPanel> _emojiStatusPanel;
