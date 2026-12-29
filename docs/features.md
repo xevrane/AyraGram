@@ -200,7 +200,15 @@ messages that were deleted before you turned this on.
 - **Read Message** marks a chat as read only up to the message you choose.
 - **Improve Link Previews** changes some links you send to sites with better previews.
 - **Filter Zalgo** cleans up names and texts that break the layout.
-- **Local Telegram Premium** only shows the star on your side. It does not unlock Premium.
+- **Local Telegram Premium** shows the star beside your name, only on your side. Premium emoji
+  you send look right to other people with AyraGram, and are plain emoji in the normal app. It
+  does not unlock limits, faster downloads or anything else that Telegram's servers check.
+- **Repeat Message** sends a message again, and **User Messages** finds what one person wrote
+  in a group. Both are in the right-click menu.
+- **Unlimited Recent Stickers**, and **Show Only Added Emojis & Stickers**.
+- **Reduce Network Activity** stops extra lookups, such as missing music covers and the
+  automatic check for updates.
+- **Mini apps** can open in a bigger window, or as on Android.
 
 ## Look settings
 
