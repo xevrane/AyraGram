@@ -432,6 +432,16 @@ MainMenu::MainMenu(
 	) | rpl::on_next([=] {
 		moveBadge();
 	}, lifetime());
+	if (Ayra::IsOwner(_controller->session().user())) {
+		_owner = base::make_unique_q<Ayra::OwnerMark>(
+			this,
+			st::semiboldFont->height);
+		_owner->moveToLeft(
+			st::mainMenuCoverNameLeft,
+			st::mainMenuCoverNameTop);
+		_owner->show();
+		moveBadge();
+	}
 	_badge->setPremiumClickCallback([=] {
 		chooseEmojiStatus();
 	});
@@ -489,6 +499,10 @@ MainMenu::MainMenu(
 
 MainMenu::~MainMenu() = default;
 
+int MainMenu::nameLeft() const {
+	return st::mainMenuCoverNameLeft + (_owner ? _owner->width() : 0);
+}
+
 void MainMenu::moveBadge() {
 	const auto badgeWidth = _badge->widget()
 		? _badge->widget()->width()
@@ -499,11 +513,10 @@ void MainMenu::moveBadge() {
 	const auto nameGap = badgeWidth ? st::semiboldFont->spacew : 0;
 	const auto reserved = nameGap + badgeWidth;
 	const auto available = width()
-		- st::mainMenuCoverNameLeft
+		- nameLeft()
 		- _toggleAccounts->rightSkip()
 		- reserved;
-	const auto nameLeft = st::mainMenuCoverNameLeft;
-	const auto nameEnd = nameLeft
+	const auto nameEnd = nameLeft()
 		+ std::min(_name.maxWidth(), available);
 	if (_badge->widget()) {
 		_badge->move(
@@ -1105,7 +1118,7 @@ void MainMenu::paintEvent(QPaintEvent *e) {
 
 void MainMenu::drawName(Painter &p) {
 	const auto widthText = width()
-		- st::mainMenuCoverNameLeft
+		- nameLeft()
 		- _toggleAccounts->rightSkip();
 
 	const auto user = _controller->session().user();
@@ -1126,7 +1139,7 @@ void MainMenu::drawName(Painter &p) {
 	const auto reserved = nameGap + badgeWidth;
 	_name.drawLeftElided(
 		p,
-		st::mainMenuCoverNameLeft,
+		nameLeft(),
 		st::mainMenuCoverNameTop,
 		widthText - reserved,
 		width());

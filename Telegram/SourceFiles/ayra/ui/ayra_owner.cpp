@@ -24,7 +24,7 @@ constexpr auto kPi = 3.14159265358979323846;
 constexpr auto kDrawingWidth = 84.;
 constexpr auto kDrawingHeight = 98.;
 constexpr auto kCrystalScale = 1.42;
-constexpr auto kButtonHeight = 30;
+constexpr auto kButtonHeight = 26;
 
 const auto kPoints = std::array<QPointF, 9>{ {
 	{ -27, -4 }, { -22, -31 }, { -9, -20 }, { 9, -20 }, { 22, -31 },
@@ -36,7 +36,7 @@ constexpr auto kColors = std::array<uint32, 9>{ {
 } };
 
 [[nodiscard]] int IconHeight(int nameHeight) {
-	return int(base::SafeRound(nameHeight * 1.15));
+	return nameHeight;
 }
 
 [[nodiscard]] int IconWidth(int height) {
@@ -174,15 +174,12 @@ void PaintIcon(QPainter &p, QPoint position, int height, double progress) {
 		: 1.;
 	p.setPen(Qt::NoPen);
 	p.setBrush(dark);
-	p.drawRoundedRect(
-		QRectF(-15, -8 * blink, 8, 16 * blink),
-		4,
-		4 * blink);
-	auto wink = QPainterPath(QPointF(5.5, 3.5));
-	wink.quadTo(12, -7, 18.5, 3.5);
-	p.setPen(QPen(dark, 5, Qt::SolidLine, Qt::RoundCap));
-	p.setBrush(Qt::NoBrush);
-	p.drawPath(wink);
+	for (const auto left : { -15, 7 }) {
+		p.drawRoundedRect(
+			QRectF(left, -8 * blink, 8, 16 * blink),
+			4,
+			4 * blink);
+	}
 	p.restore();
 
 	if (moving) {
@@ -231,6 +228,18 @@ int OwnerIcon::paint(
 		height,
 		still ? 1. : _moving.value(1.));
 	return Skip(nameHeight);
+}
+
+OwnerMark::OwnerMark(QWidget *parent, int nameHeight)
+: RpWidget(parent)
+, _nameHeight(nameHeight) {
+	setAttribute(Qt::WA_TransparentForMouseEvents);
+	resize(OwnerIcon::Skip(nameHeight), nameHeight);
+}
+
+void OwnerMark::paintEvent(QPaintEvent *e) {
+	auto p = QPainter(this);
+	_icon.paint(p, QPoint(), _nameHeight, [=] { update(); }, false);
 }
 
 OwnerButton::OwnerButton(QWidget *parent, Fn<bool()> paused)

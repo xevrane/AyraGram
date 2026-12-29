@@ -345,7 +345,15 @@ void BoxLayerWidget::updateTitlePosition() {
 
 void BoxLayerWidget::updateContentGeometry() {
 	const auto top = contentTop();
-	_content->resize(width(), height() - top - buttonsHeight());
+	const auto bottom = buttonsHeight();
+
+	// Content that reaches the rounded corners must not fill them.
+	_content->setAttribute(
+		Qt::WA_OpaquePaintEvent,
+		(!_noContentMargin
+			&& top >= st::boxRadius
+			&& bottom >= st::boxRadius));
+	_content->resize(width(), height() - top - bottom);
 	_content->moveToLeft(0, top);
 }
 

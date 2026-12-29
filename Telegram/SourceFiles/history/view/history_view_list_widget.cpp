@@ -3093,8 +3093,7 @@ void ListWidget::liftItemReveal(not_null<HistoryItem*> item, int lift) {
 	const auto view = viewForItem(item);
 	const auto i = _itemRevealAnimations.find(view);
 	const auto hold = !view
-		&& !_inverted
-		&& !Ui::TooWideForTextSending(elementChatMode(), width(), item);
+		&& !_inverted;
 	const auto lifted = Ui::LiftItemReveal(
 		(i != end(_itemRevealAnimations)) ? &i->second : nullptr,
 		hold ? &_itemRevealLift : nullptr,
@@ -3296,11 +3295,9 @@ auto ListWidget::startMessageSendingAnimation(
 		not_null<HistoryItem*> item,
 		bool textFlightOnly)
 -> std::optional<Ui::MessageSendingReveal> {
+	// In a wide chat only the text itself flies from the field.
 	if (Ui::TooWideForTextSending(elementChatMode(), width(), item)) {
-		if (const auto sending = _delegate->listSendingAnimation()) {
-			sending->dropPendingSnapshot(item);
-		}
-		return std::nullopt;
+		textFlightOnly = true;
 	}
 	const auto sendingAnimation = _delegate->listSendingAnimation();
 	if (!sendingAnimation || !sendingAnimation->checkExpectedType(item)) {
@@ -6986,6 +6983,9 @@ ListWidget::~ListWidget() {
 	lifetime().destroy();
 
 	// Destroy child widgets first, because they may invoke leaveEvent-s.
+	// They must not find the message actions here, or they would start
+	// the timer of a destroyed object.
+	base::take(_messageActions).reset();
 	_emptyInfo = nullptr;
 	if (const auto raw = _menu.release()) {
 		crl::on_main(raw, [=] {

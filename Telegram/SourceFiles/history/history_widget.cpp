@@ -7,7 +7,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "history/history_widget.h"
 
+#include "ayra/utils/server_premium.h"
 #include "ayra/ui/ayra_ghost.h"
+#include "ayra/ui/ayra_memory.h"
 #include "ayra/ui/ayra_chat_bar.h"
 #include "ayra/ui/ayra_compose_box.h"
 #include "ayra/ui/ayra_empty_chat.h"
@@ -4017,6 +4019,7 @@ void HistoryWidget::setHistory(History *history) {
 		_historySponsoredPreloading.destroy();
 		const auto wasHistory = base::take(_history);
 		const auto wasMigrated = base::take(_migrated);
+		Ayra::ChatHidden(wasHistory);
 		unloadHeavyViewParts(wasHistory);
 		unloadHeavyViewParts(wasMigrated);
 		if (const auto wasCreatingBotTopic = base::take(_creatingBotTopic).get()) {
@@ -4028,6 +4031,7 @@ void HistoryWidget::setHistory(History *history) {
 	}
 	if (history) {
 		_history = history;
+		Ayra::ChatShown(_history);
 		_migrated = _history ? _history->migrateFrom() : nullptr;
 		registerDraftSource();
 		if (_history) {
@@ -6273,21 +6277,10 @@ void HistoryWidget::sendRichDraft(
 			return;
 		}
 	}
-	if (!session().premium()
+	if (!Ayra::ServerPremium(&session())
 		&& Iv::RichPageUsesPremiumFormatting(*page)) {
 		if (Iv::RichPageIsFlattenSafe(*page)) {
-			const auto weak = base::make_weak(this);
-			Iv::Editor::OfferRichMessagePremiumChoice(
-				controller()->uiShow(),
-				&session(),
-				*page,
-				[=] {
-					if (const auto strong = weak.get()) {
-						strong->sendRichDraftWithoutFormatting(
-							page,
-							options);
-					}
-				});
+			sendRichDraftWithoutFormatting(page, options);
 		} else {
 			Iv::Editor::ShowRichMessagesPremiumToast(
 				controller()->uiShow());
@@ -7418,8 +7411,8 @@ void HistoryWidget::updateSendButtonType() {
 	const auto richPage = shownRichMessage();
 	const auto richMessage = (richPage != nullptr);
 	_sendLockBadge.fire(richMessage
-		&& !session().premium()
-		&& Iv::RichPageUsesPremiumFormatting(*richPage));
+		&& !Ayra::ServerPremium(&session())
+		&& !Iv::RichPageIsFlattenSafe(*richPage));
 	const auto messages = !_peer
 		? 0
 		: _voiceRecordBar->isListenState()
@@ -9465,10 +9458,11 @@ void HistoryWidget::startItemRevealAnimations() {
 auto HistoryWidget::startMessageSendingAnimation(
 		not_null<HistoryItem*> item)
 -> std::optional<Ui::MessageSendingReveal> {
-	if (Ui::TooWideForTextSending(_list->elementChatMode(), width(), item)) {
-		controller()->sendingAnimation().dropPendingSnapshot(item);
-		return std::nullopt;
-	}
+	// In a wide chat only the text itself flies from the field.
+	const auto textFlightOnly = Ui::TooWideForTextSending(
+		_list->elementChatMode(),
+		width(),
+		item);
 	auto &sendingAnimation = controller()->sendingAnimation();
 	if (!sendingAnimation.checkExpectedType(item)) {
 		return std::nullopt;
@@ -9498,7 +9492,7 @@ auto HistoryWidget::startMessageSendingAnimation(
 		.revealChanges = _itemsRevealHeightChanges.events(),
 		.view = [=] { return item->mainView(); },
 		.paintContext = [=] { return _list->preparePaintContext({}); },
-	});
+	}, textFlightOnly);
 }
 
 bool HistoryWidget::updateListSize(const Tgw::ScrollSnapshot *restore) {

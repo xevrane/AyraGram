@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "iv/iv_rich_page.h"
 
+#include "ayra/utils/plain_math.h"
 #include "base/algorithm.h"
 #include "base/flat_map.h"
 #include "base/qthelp_url.h"
@@ -2319,9 +2320,21 @@ void RemovePremiumOnlyInlineEntities(TextWithEntities *text) {
 	auto &list = text->entities;
 	for (auto i = list.begin(); i != list.end();) {
 		const auto type = i->type();
-		if (type == EntityType::Subscript
-			|| type == EntityType::Superscript
-			|| type == EntityType::Marked) {
+		if (type == EntityType::Marked) {
+			*i = EntityInText(
+				EntityType::Underline,
+				i->offset(),
+				i->length());
+			++i;
+		} else if (type == EntityType::Subscript
+			|| type == EntityType::Superscript) {
+			const auto part = text->text.mid(i->offset(), i->length());
+			const auto small = (type == EntityType::Superscript)
+				? Ayra::PlainMath::Raised(part)
+				: Ayra::PlainMath::Lowered(part);
+			if (small && small->size() == part.size()) {
+				text->text.replace(i->offset(), i->length(), *small);
+			}
 			i = list.erase(i);
 		} else {
 			++i;
@@ -2548,6 +2561,11 @@ template <typename Accumulator>
 	}
 	return false;
 }
+
+void AppendFlattenedBlock(
+	SimpleTextBuilder &to,
+	const Block &block,
+	bool nested);
 
 void AppendSummaryBlock(
 		TextWithEntities *result,
@@ -2778,7 +2796,145 @@ void AppendSummaryBlock(
 	}
 }
 
-void AppendFlattenedBlock(SimpleTextBuilder &to, const Block &block) {
+[[nodiscard]] TextWithEntities PlainLine(const RichText &text) {
+	auto result = TextWithEntities();
+	AppendSummaryLine(&result, text, false);
+	RemovePremiumOnlyInlineEntities(&result);
+	return result;
+}
+
+void AppendPlainList(
+		TextWithEntities *result,
+		const Block &block,
+		int depth) {
+	const auto indent = QString(2 * depth, QChar(0x2003));
+	const auto push = [&](const QString &prefix, TextWithEntities &&line) {
+		if (!result->empty()) {
+			result->append(QChar('\n'));
+		}
+		result->append(indent + prefix).append(std::move(line));
+	};
+	auto ordered = OrderedListSequenceStart(block);
+	const auto step = block.orderedList.reversed ? -1 : 1;
+	for (const auto &item : block.listItems) {
+		auto prefix = QString();
+		if (item.taskState == TaskState::Unchecked) {
+			prefix = u"☐ "_q;
+		} else if (item.taskState == TaskState::Checked) {
+			prefix = u"☑ "_q;
+		} else if (block.listKind == ListKind::Ordered) {
+			const auto marker = OrderedMarkerText(
+				block.orderedList,
+				item.number,
+				ordered);
+			prefix = marker.isEmpty() ? QString() : (marker + ' ');
+		} else {
+			prefix = u"• "_q;
+		}
+		ordered = item.number.value.value_or(ordered) + step;
+
+		auto line = PlainLine(item.text);
+		auto from = begin(item.blocks);
+		if (line.empty()
+			&& from != end(item.blocks)
+			&& from->kind == BlockKind::Paragraph) {
+			line = PlainLine(from->text);
+			++from;
+		}
+		push(prefix, std::move(line));
+		for (; from != end(item.blocks); ++from) {
+			if (from->kind == BlockKind::List) {
+				AppendPlainList(result, *from, depth + 1);
+				continue;
+			}
+			auto child = SimpleTextBuilder();
+			AppendFlattenedBlock(child, *from, true);
+			if (!child.result.empty()) {
+				push(QString(), std::move(child.result));
+			}
+		}
+	}
+}
+
+[[nodiscard]] QString PlainTable(const Block &block) {
+	constexpr auto kMaxSpan = 32;
+	auto rows = std::vector<std::vector<QString>>();
+	auto busy = std::vector<int>(); // Rows a cell from above still takes.
+	for (const auto &row : block.tableRows) {
+		auto cells = std::vector<QString>();
+		const auto skipBusy = [&] {
+			while (cells.size() < busy.size() && busy[cells.size()] > 0) {
+				--busy[cells.size()];
+				cells.emplace_back();
+			}
+		};
+		for (const auto &cell : row.cells) {
+			skipBusy();
+			const auto columns = std::clamp(cell.colspan, 1, kMaxSpan);
+			const auto below = std::clamp(cell.rowspan, 1, kMaxSpan) - 1;
+			for (auto i = 0; i != columns; ++i) {
+				if (busy.size() <= cells.size()) {
+					busy.resize(cells.size() + 1);
+				}
+				busy[cells.size()] = below;
+				cells.push_back(i ? QString() : PlainLine(cell.text).text);
+			}
+		}
+		skipBusy();
+		rows.push_back(std::move(cells));
+	}
+	return Ayra::PlainMath::Table(std::move(rows));
+}
+
+// Everything a normal message can carry is kept, the rest is
+// written with symbols, so that no one needs Premium to send it.
+void AppendFlattenedBlock(
+		SimpleTextBuilder &to,
+		const Block &block,
+		bool nested) {
+	switch (block.kind) {
+	case BlockKind::Heading:
+		to.appendBlock(PlainLine(block.text), EntityType::Bold);
+		return;
+	case BlockKind::Divider:
+		to.appendBlock(TextWithEntities{ QString(12, QChar(0x2500)) });
+		return;
+	case BlockKind::Math: {
+		auto text = TextWithEntities{
+			Ayra::PlainMath::FromTex(block.formula),
+		};
+		const auto multiline = text.text.contains('\n');
+		to.appendBlock(std::move(text), nested
+			? EntityType::Invalid
+			: multiline
+			? EntityType::Pre
+			: EntityType::Code);
+	} return;
+	case BlockKind::Table:
+		to.appendBlock(PlainLine(block.text), EntityType::Bold);
+		to.appendBlock(
+			TextWithEntities{ PlainTable(block) },
+			nested ? EntityType::Invalid : EntityType::Pre);
+		return;
+	case BlockKind::List: {
+		auto list = TextWithEntities();
+		AppendPlainList(&list, block, 0);
+		to.appendBlock(std::move(list));
+	} return;
+	case BlockKind::Details: {
+		auto inner = SimpleTextBuilder();
+		inner.appendBlock(PlainLine(block.text), EntityType::Bold);
+		for (const auto &child : block.blocks) {
+			AppendFlattenedBlock(inner, child, true);
+		}
+		if (nested) {
+			to.appendBlock(std::move(inner.result));
+		} else {
+			to.appendQuote(std::move(inner), true);
+		}
+	} return;
+	default: break;
+	}
 	auto piece = TextWithEntities();
 	AppendSummaryBlock(&piece, block, false);
 	RemovePremiumOnlyInlineEntities(&piece);
@@ -2818,8 +2974,6 @@ std::shared_ptr<const RichPage> ParsePage(
 
 [[nodiscard]] bool RichBlockIsFlattenSafe(const RichPage::Block &block) {
 	switch (block.kind) {
-	case BlockKind::Table:
-	case BlockKind::Math:
 	case BlockKind::Photo:
 	case BlockKind::Video:
 	case BlockKind::Audio:
@@ -3256,7 +3410,7 @@ TextWithEntities FlattenRichPageToSimpleText(const RichPage &page) {
 			auto inner = SimpleTextBuilder();
 			AppendSummaryLine(&inner.result, block.text, false);
 			for (const auto &child : block.blocks) {
-				AppendFlattenedBlock(inner, child);
+				AppendFlattenedBlock(inner, child, true);
 			}
 			AppendSummaryLine(&inner.result, block.caption, false);
 			RemovePremiumOnlyInlineEntities(&inner.result);
@@ -3267,13 +3421,21 @@ TextWithEntities FlattenRichPageToSimpleText(const RichPage &page) {
 			// Every other block (heading, list, table, math, paragraph, ...)
 			// is flattened to plain text lines, keeping the inline formatting a
 			// normal message can carry.
-			AppendFlattenedBlock(to, block);
+			AppendFlattenedBlock(to, block, false);
 			break;
 		}
 		}
 	}
 	auto result = std::move(to.result);
 	TextUtilities::Trim(result);
+
+	// Text tags are built only from the entities in their order.
+	ranges::stable_sort(result.entities, [](
+			const EntityInText &a,
+			const EntityInText &b) {
+		return (a.offset() < b.offset())
+			|| (a.offset() == b.offset() && a.length() > b.length());
+	});
 	if (result.empty()) {
 		result = TextWithEntities::Simple(tr::lng_message_empty(tr::now));
 	}

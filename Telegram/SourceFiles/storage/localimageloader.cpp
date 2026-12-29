@@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "history/history_item.h"
 #include "lang/lang_keys.h"
 #include "lottie/lottie_animation.h"
+#include "ayra/utils/server_premium.h"
 #include "main/main_session.h"
 #include "mainwidget.h"
 #include "mainwindow.h"
@@ -1303,7 +1304,7 @@ void FileLoadTask::finish() {
 	if (!session) {
 		return;
 	}
-	const auto premium = session->user()->isPremium();
+	const auto premium = Ayra::ServerPremium(session);
 	if (!_result || !_result->filesize || _result->filesize < 0) {
 		Ui::show(
 			Ui::MakeInformBox(_invalidVoiceFile

@@ -9,18 +9,34 @@ based on are in [changelog.txt](changelog.txt).
 
 - An animated crystal cat beside the name of the owner of AyraGram. It goes by the account ID, so
   nobody can copy it with a name or a photo
+- Lists, tables, formulas, headings and hidden sections in messages without Premium. Telegram keeps
+  the rich form for Premium accounts, so AyraGram sends them as neat normal text
+- Folder tags in the chat list with **Local Telegram Premium**
+- The crystal cat is also in replies, the side menu, Settings and the chat preview
 
 ### Changed
 
+- Your text now flies from the field into its bubble in wide windows too, and new messages slide in
+  more softly
+- Downloads and uploads ask for more at once, which helps on fast connections
+- Chats you left long ago no longer stay ready in memory, and unused memory goes back to Windows
+  again and again while the app is in the background
+- **AyraGram Preferences** in Settings has the cat logo instead of a star
+- The **Message** button on a profile looks like the buttons beside it
+- **Local Telegram Premium** no longer raises limits that Telegram checks itself, such as the
+  length of a message or the size of a file. Those messages failed before
 - **Open Telegram links with AyraGram** replaces "Register URL Scheme", and opens the Windows page
   where you choose the app
 
 ### Fixed
 
+- A crash after leaving a chat while the mouse was on the buttons beside a message
 - Square corners over the message preview in Chat Settings
 - Settings pages that stopped in a straight line above the bottom of the window
 - A darker square behind the round corners of windows and boxes
 - Square corners on lists inside cards, such as the devices in Active sessions
+- Small nicks in the top corners of boxes such as **Send as a file**
+- **Active sessions** said "Loading" for up to a minute after the start of the app
 - The **Block user** row and the search row in Settings, which were out of line with the cards
 
 ## 7.5.3 (December 2026)

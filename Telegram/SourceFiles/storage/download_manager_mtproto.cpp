@@ -19,8 +19,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 namespace Storage {
 namespace {
 
-constexpr auto kKillSessionTimeout = 15 * crl::time(1000);
-constexpr auto kStartWaitedInSession = 4 * kDownloadPartSize;
+constexpr auto kKillSessionTimeout = 60 * crl::time(1000);
+constexpr auto kStartWaitedInSession = 8 * kDownloadPartSize;
 constexpr auto kMaxWaitedInSession = 16 * kDownloadPartSize;
 constexpr auto kStartSessionsCount = 1;
 constexpr auto kMaxSessionsCount = 8;
@@ -28,7 +28,8 @@ constexpr auto kMaxTaskDataParts = 2 * kMaxSessionsCount
 	* (kMaxWaitedInSession / kDownloadPartSize);
 constexpr auto kMaxTrackedSessionRemoves = 64;
 constexpr auto kRetryAddSessionTimeout = 8 * crl::time(1000);
-constexpr auto kRetryAddSessionSuccesses = 3;
+constexpr auto kRetryAddSessionSuccesses = 2;
+constexpr auto kGrowWaitedInSession = 2 * kDownloadPartSize;
 constexpr auto kMaxTrackedSuccesses = kRetryAddSessionSuccesses
 	* kMaxTrackedSessionRemoves;
 constexpr auto kRemoveSessionAfterTimeouts = 4;
@@ -264,7 +265,7 @@ void DownloadManagerMtproto::requestSucceeded(
 	if (amountAtRequestStart == data.maxWaitedAmount
 		&& data.maxWaitedAmount < kMaxWaitedInSession) {
 		data.maxWaitedAmount = std::min(
-			data.maxWaitedAmount + kDownloadPartSize,
+			data.maxWaitedAmount + kGrowWaitedInSession,
 			kMaxWaitedInSession);
 		DEBUG_LOG(("Download (%1,%2) increased max waited amount %3."
 			).arg(dcId
@@ -293,7 +294,13 @@ void DownloadManagerMtproto::requestSucceeded(
 	if (dc.lastSessionRemove && now < dc.lastSessionRemove + delay) {
 		return;
 	}
+	// The new session starts from what already works in the others.
+	const auto waited = ranges::min_element(
+		dc.sessions,
+		ranges::less(),
+		&DcSessionBalanceData::maxWaitedAmount)->maxWaitedAmount;
 	dc.sessions.emplace_back();
+	dc.sessions.back().maxWaitedAmount = waited;
 	DEBUG_LOG(("Download (%1,%2) adding, now sessions: %3"
 		).arg(dcId
 		).arg(dc.sessions.size() - 1

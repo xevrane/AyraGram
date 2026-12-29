@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "history/view/history_view_chat_preview.h"
 
+#include "ayra/ui/ayra_owner.h"
 #include "apiwrap.h"
 #include "base/unixtime.h"
 #include "data/data_changes.h"
@@ -435,6 +436,13 @@ void Item::setupTop() {
 		icon->setAttribute(Qt::WA_TransparentForMouseEvents);
 	}
 
+	const auto owner = (!topic
+		&& !_thread->peer()->isSelf()
+		&& Ayra::IsOwner(_thread->peer()))
+		? Ui::CreateChild<Ayra::OwnerMark>(
+			_top.get(),
+			st::previewName.style.font->height)
+		: nullptr;
 	const auto shadow = Ui::CreateChild<Ui::PlainShadow>(this);
 	rpl::combine(
 		_top->widthValue(),
@@ -442,16 +450,24 @@ void Item::setupTop() {
 		rpl::single(rpl::empty) | rpl::then(_badge.updated())
 	) | rpl::on_next([=](int width, const auto &, const auto &) {
 		const auto &st = st::previewTop;
+		const auto ownerSkip = owner ? owner->width() : 0;
 		name->resizeToNaturalWidth(width
 			- st.namePosition.x()
+			- ownerSkip
 			- st.photoPosition.x()
 			- (_badge.widget() ? _badge.widget()->width() : 0));
 		if (status) {
-			name->move(st::previewTop.namePosition);
+			name->move(
+				st::previewTop.namePosition + QPoint(ownerSkip, 0));
 		} else {
 			name->move(
-				st::previewTop.namePosition.x(),
+				st::previewTop.namePosition.x() + ownerSkip,
 				(st::previewTop.height - name->height()) / 2);
+		}
+		if (owner) {
+			owner->move(
+				name->x() - ownerSkip,
+				name->y() + (name->height() - owner->height()) / 2);
 		}
 		_badge.move(
 			name->x() + name->width() + st::normalFont->spacew,

@@ -40,6 +40,7 @@ void Enumerate(Data &data, Callback &&callback) {
 	callback(u"quietFrom"_q, data.quietFrom);
 	callback(u"quietTill"_q, data.quietTill);
 	callback(u"autoUpdate"_q, data.autoUpdate);
+	callback(u"localFolderTags"_q, data.localFolderTags);
 }
 
 void Read(const QJsonValue &from, rpl::variable<bool> &to) {

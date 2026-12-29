@@ -9,6 +9,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "history/view/history_view_element.h"
 
+namespace Ayra {
+class OwnerIcon;
+} // namespace Ayra
+
 namespace Data {
 class Session;
 } // namespace Data
@@ -125,6 +129,7 @@ public:
 private:
 	[[nodiscard]] bool hasBackgroundEmoji() const;
 	[[nodiscard]] int nameIconsSkip() const;
+	[[nodiscard]] int ownerIconSkip() const;
 	[[nodiscard]] int previewSkip() const;
 	[[nodiscard]] Ui::Text::GeometryDescriptor textGeometry(
 		int available,
@@ -157,6 +162,7 @@ private:
 		QPoint lastPoint;
 		QPoint lastPaintedPoint;
 	} _ripple;
+	mutable std::unique_ptr<Ayra::OwnerIcon> _ownerIcon;
 	mutable Ui::Text::String _name;
 	mutable Ui::Text::String _text;
 	mutable QString _stateText;

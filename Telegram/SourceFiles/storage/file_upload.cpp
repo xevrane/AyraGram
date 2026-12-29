@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "api/api_editing.h"
 #include "api/api_send_progress.h"
 #include "apiwrap.h"
+#include "ayra/utils/server_premium.h"
 #include "boxes/abstract_box.h"
 #include "boxes/premium_limits_box.h"
 #include "core/application.h"
@@ -37,31 +38,34 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 namespace Storage {
 namespace {
 
-// max 1mb uploaded at the same time in each session
-constexpr auto kMaxUploadPerSession = 1024 * 1024;
+// From 1mb to 2mb uploaded at the same time in each session,
+// it grows while the requests are fast and drops when they are not.
+constexpr auto kMinUploadPerSession = 1024 * 1024;
+constexpr auto kMaxUploadPerSession = 2 * 1024 * 1024;
+constexpr auto kGrowUploadPerSession = 256 * 1024;
 
 constexpr auto kDocumentMaxPartsCountDefault = 4000;
 
 // 32kb for tiny document ( < 1mb )
 constexpr auto kDocumentUploadPartSize0 = 32 * 1024;
 
-// 64kb for little document ( <= 32mb )
-constexpr auto kDocumentUploadPartSize1 = 64 * 1024;
+// 128kb for little document ( <= 32mb )
+constexpr auto kDocumentUploadPartSize1 = 128 * 1024;
 
-// 128kb for small document ( <= 375mb )
-constexpr auto kDocumentUploadPartSize2 = 128 * 1024;
+// 256kb for small document ( <= 1000mb )
+constexpr auto kDocumentUploadPartSize2 = 256 * 1024;
 
-// 256kb for medium document ( <= 750mb )
-constexpr auto kDocumentUploadPartSize3 = 256 * 1024;
+// 512kb for medium document
+constexpr auto kDocumentUploadPartSize3 = 512 * 1024;
 
 // 512kb for large document ( <= 1500mb )
 constexpr auto kDocumentUploadPartSize4 = 512 * 1024;
 
-// One part each 200ms, if not uploaded faster.
-constexpr auto kUploadRequestInterval = crl::time(200);
+// One part each 50ms, if not uploaded faster.
+constexpr auto kUploadRequestInterval = crl::time(50);
 
 // How much time without upload causes additional session kill.
-constexpr auto kKillSessionTimeout = 15 * crl::time(1000);
+constexpr auto kKillSessionTimeout = 60 * crl::time(1000);
 
 // How much wait after session kill before killing another one.
 constexpr auto kWaitForNormalizeTimeout = 8 * crl::time(1000);
@@ -168,6 +172,7 @@ bool Uploader::Entry::setPartSize(int partSize) {
 
 Uploader::Uploader(not_null<ApiWrap*> api)
 : _api(api)
+, _uploadPerSession(kMinUploadPerSession)
 , _nextTimer([=] { maybeSend(); })
 , _stopSessionsTimer([=] { stopSessions(); }) {
 	const auto session = &_api->session();
@@ -431,7 +436,7 @@ void Uploader::runTranscode(FullMsgId itemId) {
 	const auto file = entry.file;
 	const auto job = file->animationJob;
 	const auto archiveWork = (file->archive != nullptr);
-	const auto archiveLimit = session().premium()
+	const auto archiveLimit = Ayra::ServerPremium(&session())
 		? kFileSizePremiumLimit
 		: kFileSizeLimit;
 	const auto cancel = std::make_shared<std::atomic<bool>>(false);
@@ -554,7 +559,7 @@ void Uploader::finishTranscode(
 		? int64(QFileInfo(path).size())
 		: int64(bytes.size());
 	if (file->videoSource && !path.isEmpty()) {
-		const auto limit = session().premium()
+		const auto limit = Ayra::ServerPremium(&session())
 			? kFileSizePremiumLimit
 			: kFileSizeLimit;
 		if (size > limit) {
@@ -820,7 +825,7 @@ auto Uploader::sendDocPart(not_null<Entry*> entry, uchar dcIndex)
 	const auto itemId = entry->itemId;
 	const auto alreadySent = _sentPerDcIndex[dcIndex];
 	const auto willProbablyBeSent = entry->docPartSize;
-	if (alreadySent + willProbablyBeSent > kMaxUploadPerSession) {
+	if (alreadySent + willProbablyBeSent > _uploadPerSession) {
 		return SendResult::DcIndexFull;
 	}
 
@@ -866,7 +871,7 @@ auto Uploader::sendSlicedPart(not_null<Entry*> entry, uchar dcIndex)
 	const auto itemId = entry->itemId;
 	const auto alreadySent = _sentPerDcIndex[dcIndex];
 	const auto willBeSent = entry->parts->at(entry->partsSent).size();
-	if (alreadySent + willBeSent >= kMaxUploadPerSession) {
+	if (alreadySent + willBeSent >= _uploadPerSession) {
 		return SendResult::DcIndexFull;
 	}
 
@@ -1022,6 +1027,9 @@ void Uploader::partLoaded(const MTPBool &result, mtpRequestId requestId) {
 
 	if (slowish) {
 		_dcIndicesWithFastRequests.clear();
+		_uploadPerSession = std::max(
+			_uploadPerSession - kGrowUploadPerSession,
+			kMinUploadPerSession);
 		if (slow) {
 			const auto elapsed = (now - _latestDcIndexRemoved);
 			const auto remove = (elapsed >= kWaitForNormalizeTimeout);
@@ -1037,6 +1045,9 @@ void Uploader::partLoaded(const MTPBool &result, mtpRequestId requestId) {
 		}
 	} else if (request.sent > _latestDcIndexAdded
 		&& (request.queued + bytes >= kAcceptAsFastIfTotalAtLeast)) {
+		_uploadPerSession = std::min(
+			_uploadPerSession + kGrowUploadPerSession,
+			kMaxUploadPerSession);
 		if (_dcIndicesWithFastRequests.emplace(request.dcIndex).second) {
 			DEBUG_LOG(("Uploader: Mark %1 of %2 as fast."
 				).arg(request.dcIndex

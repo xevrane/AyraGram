@@ -278,7 +278,8 @@ public:
 	ToolbarStarButton(
 		QWidget *parent,
 		const style::IconButton &st,
-		not_null<Main::Session*> session);
+		not_null<Main::Session*> session,
+		bool premiumOnly);
 
 	void setIconOverride(const style::icon *icon);
 	void setIconColorOverride(std::optional<QColor> color);
@@ -299,7 +300,7 @@ private:
 	const style::color *_rippleColorOverride = nullptr;
 	std::optional<QColor> _iconColorOverride;
 	QImage _frame;
-	bool _premium = false;
+	bool _premium = true;
 
 };
 
@@ -588,15 +589,18 @@ private:
 ToolbarStarButton::ToolbarStarButton(
 	QWidget *parent,
 	const style::IconButton &st,
-	not_null<Main::Session*> session)
+	not_null<Main::Session*> session,
+	bool premiumOnly)
 : RippleButton(parent, st.ripple)
 , _st(st) {
 	resize(_st.width, _st.height);
-	AmPremiumValue(session) | rpl::on_next([=](bool premium) {
-		_premium = premium;
-		_frame = QImage();
-		update();
-	}, lifetime());
+	if (premiumOnly) {
+		AmPremiumValue(session) | rpl::on_next([=](bool premium) {
+			_premium = premium;
+			_frame = QImage();
+			update();
+		}, lifetime());
+	}
 	style::PaletteChanged() | rpl::on_next([=] {
 		_frame = QImage();
 		update();
@@ -753,7 +757,8 @@ not_null<ToolbarStarButton*> Toolbar::addStarPillButton(
 	auto owned = object_ptr<ToolbarStarButton>(
 		pill.get(),
 		st::ivEditorToolbarButton,
-		_session);
+		_session,
+		(action == ToolbarActionId::Attach));
 	const auto raw = owned.data();
 	raw->setIconOverride(icon);
 	SetupToolbarButtonState(
@@ -933,9 +938,7 @@ void Toolbar::buildPills() {
 }
 
 void Toolbar::fillHeadingMenu(not_null<Ui::PopupMenu*> menu) {
-	const auto starSize = SessionPremium(_session)
-		? 0
-		: st::ivEditorStyleMenuPremiumStarSize;
+	const auto starSize = 0; // Sent as normal text without Premium.
 	for (const auto level : std::array{ 1, 2, 3, 4, 5, 6 }) {
 		const auto icon = HeadingIcon(level);
 		const auto shortcut = (level == 1)
@@ -971,10 +974,7 @@ void Toolbar::fillBlockStyleMenu(not_null<Ui::PopupMenu*> menu) {
 			_editor->insertBlock({ .type = type });
 		}
 	};
-	const auto premium = SessionPremium(_session);
-	const auto starSize = premium
-		? 0
-		: st::ivEditorStyleMenuPremiumStarSize;
+	const auto starSize = 0; // Sent as normal text without Premium.
 	auto sub = std::make_unique<Ui::PopupMenu>(menu, st::popupMenuWithIcons);
 	fillHeadingMenu(not_null<Ui::PopupMenu*>(sub.get()));
 	menu->addAction(
@@ -1072,10 +1072,7 @@ void Toolbar::showBlockStyleMenu(not_null<Ui::IconButton*> button) {
 
 void Toolbar::fillTextStyleMenu(not_null<Ui::PopupMenu*> menu) {
 	using Action = Widget::ToolbarFormatAction;
-	const auto premium = SessionPremium(_session);
-	const auto starSize = premium
-		? 0
-		: st::ivEditorStyleMenuPremiumStarSize;
+	const auto starSize = 0; // Sent as normal text without Premium.
 	const auto add = [&](
 			Action action,
 			const QString &label,
@@ -1236,9 +1233,7 @@ void Toolbar::fillListStyleMenu(not_null<Ui::PopupMenu*> menu) {
 			_editor->insertBlock({ .type = type });
 		}
 	};
-	const auto starSize = SessionPremium(_session)
-		? 0
-		: st::ivEditorStyleMenuPremiumStarSize;
+	const auto starSize = 0; // Sent as normal text without Premium.
 	const auto lists = !_editor || _editor->canInsertListAtCaret();
 	const auto addInserts = [=](not_null<Ui::PopupMenu*> target) {
 		if (lists) {
@@ -1820,20 +1815,10 @@ void WindowHost::Impl::setupWindow(ShowWindowDescriptor &&descriptor) {
 		_aiPill->addButton(std::move(owned), st::ivEditorToolbarButton);
 		button->setAccessibleName(tr::lng_ai_compose_title(tr::now));
 		button->setClickedCallback([=] {
-			const auto premiumRequired = [=] {
-				if (SessionPremium(session)) {
-					return false;
-				}
-				ShowRichMessagesPremiumToast(_show);
-				return true;
-			};
 			const auto editor = _editor;
 			if (editor && editor->hasActiveSelection()) {
 				auto span = editor->textSpanForCurrentSelection();
 				if (!span.text.isEmpty()) {
-					if (premiumRequired()) {
-						return;
-					}
 					HistoryView::Controls::ShowComposeAiBox(_show, {
 						.session = session,
 						.text = std::move(span),
@@ -1850,9 +1835,6 @@ void WindowHost::Impl::setupWindow(ShowWindowDescriptor &&descriptor) {
 				}
 				auto source = editor->richPageForCurrentSelection();
 				if (source && !source->blocks.empty()) {
-					if (premiumRequired()) {
-						return;
-					}
 					HistoryView::Controls::ShowComposeAiBox(_show, {
 						.session = session,
 						.richSource = std::move(source),
@@ -1943,7 +1925,7 @@ void WindowHost::Impl::setupWindow(ShowWindowDescriptor &&descriptor) {
 		const auto refresh = [=] {
 			const auto locked = !*premium
 				&& !state->articleEmpty()
-				&& !Iv::CanSerializeAsSimple(state->richPage(), session);
+				&& !Iv::RichPageIsFlattenSafe(state->richPage());
 			lock->setVisible(locked);
 			if (locked) {
 				lock->raise();
@@ -2038,11 +2020,8 @@ void WindowHost::Impl::setupBottomAiStar(
 				st::ivEditorToolbarPremiumStarOutline);
 		}
 	};
-	rpl::combine(
-		AmPremiumValue(session),
-		editor->hasSelectionValue()
-	) | rpl::on_next([=](bool premium, bool selection) {
-		*locked = (selection && !premium);
+	editor->hasSelectionValue() | rpl::on_next([=] {
+		*locked = false;
 		refresh();
 	}, button->lifetime());
 	style::PaletteChanged() | rpl::on_next([=] {

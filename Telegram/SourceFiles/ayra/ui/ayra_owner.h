@@ -31,6 +31,20 @@ private:
 
 };
 
+// The small icon beside a name that is a widget of its own.
+class OwnerMark final : public Ui::RpWidget {
+public:
+	OwnerMark(QWidget *parent, int nameHeight);
+
+protected:
+	void paintEvent(QPaintEvent *e) override;
+
+private:
+	const int _nameHeight = 0;
+	OwnerIcon _icon;
+
+};
+
 // The large icon in the profile. It keeps moving.
 class OwnerButton final : public Ui::AbstractButton {
 public:

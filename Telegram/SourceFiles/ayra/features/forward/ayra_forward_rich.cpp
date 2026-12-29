@@ -7,6 +7,7 @@
 #include "ayra/features/forward/ayra_forward_rich.h"
 
 #include "ayra/features/forward/ayra_sync.h"
+#include "ayra/utils/server_premium.h"
 #include "ayra/utils/telegram_helpers.h"
 #include "base/flat_map.h"
 #include "data/data_document.h"
@@ -430,7 +431,7 @@ bool forwardRichMessage(
 		prepared->page = *source;
 		prepared->page.part = false;
 		prepared->page.views = 0;
-		prepared->premiumBlocked = !session->premium()
+		prepared->premiumBlocked = !Ayra::ServerPremium(session)
 			&& Iv::RichPageUsesPremiumFormatting(prepared->page);
 		if (!prepared->premiumBlocked) {
 			collectMedia(session, prepared->page.blocks, prepared->media);
