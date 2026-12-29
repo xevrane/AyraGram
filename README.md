@@ -72,6 +72,7 @@ It takes the full Telegram Desktop app and changes three things:
   - [Calls](#calls)
   - [Group calls](#group-calls)
   - [Notifications](#notifications)
+- [Windows and Android](#windows-and-android)
 - [The new design](#the-new-design)
 - [Speed and memory](#speed-and-memory)
 - [More tools](#more-tools)
@@ -100,7 +101,13 @@ It takes the full Telegram Desktop app and changes three things:
 | Two full chats in one window | – | ✅ |
 | PIN for single chats | – | ✅ |
 | Saved Messages sorted by type, with dates | – | ✅ |
-| Ghost mode, message history and filters | – | ✅ |
+| Ghost mode, for everything or for one chat | – | ✅ |
+| Keep deleted and edited messages | – | ✅ |
+| Hide messages by rule, or from one person | – | ✅ |
+| Local Premium: the star beside your name, only on your screen | – | ✅ |
+| No ads in channels | Premium | ✅ |
+| Choice of translation services | – | ✅ |
+| Hide the window from recordings | – | ✅ |
 | Updates inside the app | ✅ | ✅ |
 | Official support from Telegram | ✅ | – |
 
@@ -272,6 +279,27 @@ can choose cloud transcription instead.
 
 <br clear="right">
 
+## Windows and Android
+
+AyraGram is also a [phone app](https://github.com/xevrane/AyraGram-Android).
+
+| Feature | Windows | Android |
+| --- | :---: | :---: |
+| Ghost mode with timers and a rule for each chat | ✅ | ✅ |
+| Chat Lock, a PIN for single chats | ✅ | ✅ |
+| Quick jump, Catch me up, Waiting for you and Snooze | ✅ | ✅ |
+| Keep deleted messages and earlier versions of edited ones | ✅ | ✅ |
+| Message filters and shadow ban | ✅ | ✅ |
+| Hide ads, stories and reactions | ✅ | ✅ |
+| Quiet hours, Message Shot, message details and IDs | ✅ | ✅ |
+| Hide the app from recordings | ✅ | ✅ |
+| Backup of your settings, and updates inside the app | ✅ | ✅ |
+| Local Premium | ✅ | – |
+| Two chats side by side | ✅ | – |
+| Organised Saved Messages | ✅ | – |
+| New voice and music player, viewer and call screens | ✅ | – |
+| Compact chat list, your own font and message width | ✅ | – |
+
 ## The new design
 
 Purple is the default. There is a dark and a light version of everything, and a Telegram
@@ -308,6 +336,32 @@ blue theme for people who like the classic look.
 - The photo viewer gives its memory back after you close it
 - Unused memory goes back to Windows when nobody uses the app for a while
 - A fault that filled the memory while the window was covered or the screen was off is fixed
+
+### Memory compared with Telegram Desktop
+
+In our test, AyraGram needed **about a third less memory** than the official app after a fresh
+start: around 325 MB instead of around 490 MB.
+
+| After a fresh start | Telegram Desktop 7.4.7 | AyraGram 7.5.3 |
+| --- | ---: | ---: |
+| First run | 494 MB | 326 MB |
+| Second run | 582 MB | 325 MB |
+| Third run | 470 MB | 320 MB |
+
+Telegram Desktop had three accounts and AyraGram had two, and that explains part of the
+difference. AyraGram needs more memory the longer you use it.
+
+<details>
+<summary><b>How this was measured</b></summary>
+
+- Both apps ran at the same time on the same Windows 11 computer, with windows of the same size
+- Both were logged in, and no chat was opened
+- The numbers are the private memory of each app, 40 to 45 seconds after the start
+- Telegram Desktop was the version from the Microsoft Store
+
+</details>
+
+### Before and after
 
 Measured on one computer with a 180 Hz screen while AyraGram was being made:
 
@@ -351,6 +405,19 @@ Find them in **Settings > AyraGram Preferences**.
 </details>
 
 <details open>
+<summary><b>Local Premium</b></summary>
+
+- Shows the Premium star beside your name, **only on your own screen**
+- Premium emoji you send look right to other people with AyraGram. In the normal Telegram app
+  they are plain emoji
+- It is free and off by default. Turn it on in **AyraGram Features**
+
+It is **not** Telegram Premium. Bigger limits, faster downloads and everything else that
+Telegram's servers check still need the real one.
+
+</details>
+
+<details open>
 <summary><b>Handy extras</b></summary>
 
 - **A switch for every AyraGram feature**, so you keep only what you use
@@ -364,6 +431,12 @@ Find them in **Settings > AyraGram Preferences**.
 - **IDs** of people, groups and channels, with one click to copy
 - **Account age** as an estimate
 - **Read up to here** for a single message
+- **Repeat Message** sends a message again with one click
+- **User Messages** finds everything one person wrote in a group
+- **Unlimited recent stickers**, and a choice to show only the emoji and stickers you added
+- **Clean names**: broken text that covers other lines is tidied up
+- **Mini apps** in a bigger window, or opened as on Android
+- **Reduce Network Activity** stops extra lookups, such as music covers from the internet
 - **Quick admin shortcuts** in groups you manage
 - **Better link previews** for some websites (off by default)
 - **Fewer distractions**: hide ads, stories, reactions, similar channels or premium statuses.
@@ -378,6 +451,7 @@ Find them in **Settings > AyraGram Preferences**.
 - Background glow, animation speed and a compact chat list
 - Avatar corners from square to circle
 - Bubble roundness, bubble tails and message width
+- See-through deleted messages, and simpler quotes and replies
 - Your own monospace font
 - Marks or icons for deleted and edited messages
 - Seconds in message times
