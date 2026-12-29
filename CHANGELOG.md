@@ -30,6 +30,7 @@ based on are in [changelog.txt](changelog.txt).
 - Settings pages that stopped in a straight line above the bottom of the window
 - A darker square behind the round corners of windows and boxes
 - Square corners on lists inside cards, such as the devices in Active sessions
+- Small nicks in the top corners of boxes such as **Send as a file**
 - **Active sessions** said "Loading" for up to a minute after the start of the app
 - The **Block user** row and the search row in Settings, which were out of line with the cards
 
