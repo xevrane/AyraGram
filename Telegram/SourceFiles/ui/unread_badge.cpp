@@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 // AyraGram includes
 #include "ayra/ayra_settings.h"
+#include "ayra/ui/ayra_owner.h"
 #include "ayra/utils/telegram_helpers.h"
 #include "styles/style_info.h"
 
@@ -511,6 +512,27 @@ void PeerBadge::set(
 			std::move(factory),
 			std::move(repaint));
 	}
+}
+
+int PeerBadge::drawOwner(
+		QPainter &p,
+		not_null<PeerData*> peer,
+		QPoint position,
+		int nameHeight,
+		Fn<void()> repaint,
+		bool paused) {
+	if (!Ayra::IsOwner(peer)) {
+		_owner = nullptr;
+		return 0;
+	} else if (!_owner) {
+		_owner = std::make_unique<Ayra::OwnerIcon>();
+	}
+	return _owner->paint(
+		p,
+		position,
+		nameHeight,
+		std::move(repaint),
+		paused);
 }
 
 int PeerBadge::drawVerified(

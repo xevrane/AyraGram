@@ -6,66 +6,47 @@
 //
 #include "ui/cached_special_layer_shadow_corners.h"
 
-#include "ui/effects/ripple_animation.h"
+#include "ui/widgets/shadow.h"
+#include "ui/rp_widget.h"
+#include "ui/ui_utility.h"
 #include "styles/style_layers.h"
+#include "styles/style_widgets.h"
 
 namespace Ui {
-namespace {
 
-[[nodiscard]] std::array<QImage, 4> PrepareSpecialLayerShadowCorners() {
-	const auto &st = st::boxRoundShadow;
+void PaintLayerShadow(QPainter &p, QRect box, RectParts sides) {
+	static const auto shadow = BoxShadow(st::boxLayerShadow);
 
-	const auto s = QSize(
-		st::boxRadius * 2 + st.extend.left(),
-		st::boxRadius * 2 + st.extend.right());
-	const auto mask = Ui::RippleAnimation::MaskByDrawer(s, false, [&](
-			QPainter &p) {
-		p.drawRoundedRect(QRect(QPoint(), s), st::boxRadius, st::boxRadius);
-	});
-	struct Corner {
-		const style::icon &icon;
-		QPoint factor;
-	};
-	const auto corners = std::vector<Corner>{
-		Corner{ st.topLeft, QPoint(1, 1) },
-		Corner{ st.bottomLeft, QPoint(1, 0) },
-		Corner{ st.topRight, QPoint(0, 1) },
-		Corner{ st.bottomRight, QPoint(0, 0) },
-	};
-	const auto processCorner = [&](int i) {
-		const auto &corner = corners[i];
-		auto result = QImage(
-			corner.icon.size() * style::DevicePixelRatio(),
-			QImage::Format_ARGB32_Premultiplied);
-		result.setDevicePixelRatio(style::DevicePixelRatio());
-		result.fill(Qt::transparent);
-
-		{
-			QPainter p(&result);
-			corner.icon.paint(p, 0, 0, corner.icon.width());
-			p.setCompositionMode(QPainter::CompositionMode_DestinationOut);
-			p.drawImage(
-				corner.icon.width() * corner.factor.x()
-					- mask.width() / style::DevicePixelRatio() / 2,
-				corner.icon.height() * corner.factor.y()
-					- mask.height() / style::DevicePixelRatio() / 2,
-				mask);
-		}
-		return result;
-	};
-	return std::array<QImage, 4>{ {
-		processCorner(0),
-		processCorner(1),
-		processCorner(2),
-		processCorner(3),
-	} };
+	// The sides that touch the window have no round corners.
+	const auto skip = 2 * st::boxRadius;
+	if (!(sides & RectPart::Top)) {
+		box.setTop(box.top() - skip);
+	}
+	if (!(sides & RectPart::Bottom)) {
+		box.setBottom(box.bottom() + skip);
+	}
+	shadow.paint(p, box, st::boxRadius);
 }
 
-} // namespace
-
-const std::array<QImage, 4> &SpecialLayerShadowCorners() {
-	static const auto custom = PrepareSpecialLayerShadowCorners();
-	return custom;
+QPixmap GrabWithLayerShadow(not_null<RpWidget*> target, RectParts sides) {
+	SendPendingMoveResizeEvents(target);
+	const auto &extend = st::boxRoundShadow.extend;
+	const auto left = extend.left();
+	const auto top = (sides & RectPart::Top) ? extend.top() : 0;
+	const auto bottom = (sides & RectPart::Bottom) ? extend.bottom() : 0;
+	const auto full = QSize(
+		left + target->width() + extend.right(),
+		top + target->height() + bottom);
+	const auto ratio = style::DevicePixelRatio();
+	auto result = QPixmap(full * ratio);
+	result.setDevicePixelRatio(ratio);
+	result.fill(Qt::transparent);
+	{
+		auto p = QPainter(&result);
+		PaintLayerShadow(p, QRect(QPoint(left, top), target->size()), sides);
+		RenderWidget(p, target, QPoint(left, top));
+	}
+	return result;
 }
 
 } // namespace Ui

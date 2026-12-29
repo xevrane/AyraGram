@@ -82,15 +82,86 @@ QPointer<SettingsSidebar> LastSidebar;
 	return result;
 }
 
+// Some lists and pictures paint their own square background, so the corners
+// of the cards are finished on top of everything.
+class CardCorners final : public Ui::RpWidget {
+public:
+	explicit CardCorners(not_null<QWidget*> parent) : RpWidget(parent) {
+		setAttribute(Qt::WA_TransparentForMouseEvents);
+		show();
+	}
+
+	void setRanges(std::vector<std::pair<int, int>> ranges) {
+		if (_ranges != ranges) {
+			_ranges = std::move(ranges);
+			update();
+		}
+	}
+
+protected:
+	void paintEvent(QPaintEvent *e) override {
+		auto p = QPainter(this);
+		auto hq = PainterHighQualityEnabler(p);
+		p.setPen(Qt::NoPen);
+		p.setBrush(st::boxDividerBg);
+		const auto clip = e->rect();
+		const auto radius = S(kCardRadius);
+		auto from = 0;
+		for (const auto &[top, bottom] : _ranges) {
+			if (top - from > S(8)) {
+				paintCorners(p, clip, from, top, radius);
+			}
+			from = std::max(from, bottom);
+		}
+	}
+
+private:
+	void paintCorners(
+			QPainter &p,
+			QRect clip,
+			int from,
+			int till,
+			int radius) const {
+		const auto right = width() - radius;
+		const auto low = till - radius;
+		const auto parts = {
+			QRect(0, from, radius, radius),
+			QRect(right, from, radius, radius),
+			QRect(0, low, radius, radius),
+			QRect(right, low, radius, radius),
+		};
+		auto card = QPainterPath();
+		for (const auto &part : parts) {
+			if (!part.intersects(clip)) {
+				continue;
+			} else if (card.isEmpty()) {
+				card.addRoundedRect(
+					QRectF(0, from, width(), till - from),
+					radius,
+					radius);
+			}
+			auto square = QPainterPath();
+			square.addRect(part);
+			p.drawPath(square.subtracted(card));
+		}
+	}
+
+	std::vector<std::pair<int, int>> _ranges;
+
+};
+
 class Cards final : public Ui::RpWidget {
 public:
 	explicit Cards(not_null<Ui::RpWidget*> inner)
 	: RpWidget(inner)
-	, _inner(inner) {
+	, _inner(inner)
+	, _corners(Ui::CreateChild<CardCorners>(inner.get())) {
 		setAttribute(Qt::WA_TransparentForMouseEvents);
 		_inner->sizeValue() | rpl::on_next([=](QSize size) {
 			setGeometry(QRect(QPoint(), size));
 			lower();
+			_corners->setGeometry(QRect(QPoint(), size));
+			_corners->raise();
 			_scanned = 0;
 			update();
 		}, lifetime());
@@ -165,6 +236,13 @@ private:
 		ranges::sort(ranges);
 		ranges.emplace_back(height(), height());
 		_ranges = std::move(ranges);
+		// Not while painting.
+		crl::on_main(this, [=, ranges = _ranges] {
+			if (_inner->children().back() != _corners.get()) {
+				_corners->raise();
+			}
+			_corners->setRanges(ranges);
+		});
 	}
 
 	void paintCard(QPainter &p, int from, int till) const {
@@ -195,6 +273,7 @@ private:
 	}
 
 	const not_null<Ui::RpWidget*> _inner;
+	const not_null<CardCorners*> _corners;
 	std::vector<std::pair<int, int>> _ranges;
 	crl::time _scanned = 0;
 
@@ -629,6 +708,12 @@ SettingsSidebar::SettingsSidebar(
 	for (const auto divider : Dividers(_section)) {
 		divider->setProperty("ayra-line", true);
 	}
+	// The window behind is round at the bottom, keep it visible.
+	for (const auto child : _section->findChildren<QWidget*>()) {
+		if (dynamic_cast<Ui::SettingsButton*>(child)) {
+			child->setProperty("ayra-card", true);
+		}
+	}
 	_glide = Ui::CreateChild<RowGlide>(
 		static_cast<Ui::RpWidget*>(_section));
 	_section->show();
@@ -702,7 +787,7 @@ void SettingsSidebar::resizeEvent(QResizeEvent *e) {
 		width() - left - toggle - S(8),
 		height);
 	const auto inner = width() - st::lineWidth;
-	_scroll->setGeometry(0, header, inner, this->height() - header - S(8));
+	_scroll->setGeometry(0, header, inner, this->height() - header);
 	_section->resizeToWidth(inner);
 }
 

@@ -69,6 +69,11 @@ defaultBoxCheckbox: Checkbox(defaultCheckbox) {
 }
 
 boxRoundShadow: roundShadowRadius8px;
+boxLayerShadow: BoxShadow {
+	blurRadius: 9px;
+	offset: point(0px, 1px);
+	opacity: 0.27;
+}
 
 boxTitleFont: font(16px semibold);
 boxTitle: FlatLabel(defaultFlatLabel) {

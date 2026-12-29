@@ -9905,7 +9905,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "ayra_SearchByIDResults" = "Found by ID";
 "ayra_ContextCopyCallbackData" = "Copy Callback Data";
 "ayra_RepeatMessage" = "Repeat Message";
-"ayra_RegisterURLScheme" = "Register URL Scheme";
+"ayra_RegisterURLScheme" = "Open Telegram links with AyraGram";
+"ayra_RegisterURLSchemeDone" = "In the Windows page that opens, choose AyraGram for the TG links.";
+"ayra_OwnerOfAyraGram" = "Owner of AyraGram";
 "ayra_PluginVersion" = "Version";
 "ayra_PluginNoDescription" = "No description provided.";
 "ayra_PluginNoAuthor" = "Unknown Author";

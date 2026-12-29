@@ -12,8 +12,10 @@
 #include "ayra/ui/settings/settings_main.h"
 #include "ayra/ayra_settings.h"
 #include "ayra/ui/ayra_backup.h"
+#include "base/platform/base_platform_info.h"
 #include "boxes/abstract_box.h"
 #include "core/application.h"
+#include "core/version.h"
 #include "lang/lang_text_entity.h"
 #include "settings/settings_builder.h"
 #include "settings/settings_common.h"
@@ -30,6 +32,9 @@
 
 #include "styles/style_menu_icons.h"
 #include "styles/style_settings.h"
+
+#include <QtCore/QUrl>
+#include <QtGui/QDesktopServices>
 
 namespace Settings {
 
@@ -73,7 +78,17 @@ void BuildOtherThings(SectionBuilder &builder) {
 		.icon = { &st::menuIconLink },
 		.onClick = [=] {
 			Core::Application::RegisterUrlScheme();
-			controller->showToast(tr::lng_box_done(tr::now));
+			if constexpr (Platform::IsWindows()) {
+				// Only the user can choose the app, on this page.
+				QDesktopServices::openUrl(QUrl(
+					u"ms-settings:defaultapps?registeredAppUser="_q
+						+ QString::fromLatin1(QUrl::toPercentEncoding(
+							AppName.utf16()))));
+				controller->showToast(
+					tr::ayra_RegisterURLSchemeDone(tr::now));
+			} else {
+				controller->showToast(tr::lng_box_done(tr::now));
+			}
 		},
 	});
 	builder.addButton({

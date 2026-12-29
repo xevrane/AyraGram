@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "settings/sections/settings_blocked_peers.h"
 
 #include "api/api_blocked_peers.h"
+#include "ayra/ui/ayra_panels.h"
 #include "apiwrap.h"
 #include "data/data_changes.h"
 #include "data/data_peer.h"
@@ -125,10 +126,15 @@ base::weak_qptr<Ui::RpWidget> Blocked::createPinnedToTop(
 		not_null<QWidget*> parent) {
 	const auto content = Ui::CreateChild<Ui::VerticalLayout>(parent.get());
 
-	Ui::AddSkip(content);
+	Ui::AddSkip(content, Ayra::CardsSkip() / 2);
+	const auto card = content->add(
+		object_ptr<Ui::VerticalLayout>(content));
+	Ayra::SetupCards(card);
+
+	Ui::AddSkip(card);
 
 	const auto blockButton = AddButtonWithIcon(
-		content,
+		card,
 		tr::lng_blocked_list_add(),
 		st::settingsButtonActive,
 		{ &st::menuIconBlockSettings });
@@ -137,7 +143,7 @@ base::weak_qptr<Ui::RpWidget> Blocked::createPinnedToTop(
 		BlockedBoxController::BlockNewPeer(controller());
 	});
 
-	Ui::AddSkip(content);
+	Ui::AddSkip(card);
 	Ui::AddDividerText(content, tr::lng_blocked_list_about());
 
 	{

@@ -642,6 +642,22 @@ void PaintRow(
 		const auto skip = rowBadge.drawVerified(p, position, st);
 		rectForName.setLeft(position.x() + skip + st::dialogsChatTypeSkip);
 	}
+	if (from
+		&& !promoted
+		&& !(flags
+			& (Flag::SavedMessages
+				| Flag::RepliesMessages
+				| Flag::VerifyCodes
+				| Flag::HiddenAuthor
+				| Flag::MyNotes))) {
+		rectForName.setLeft(rectForName.x() + rowBadge.drawOwner(
+			p,
+			from,
+			rectForName.topLeft(),
+			rectForName.height(),
+			customEmojiRepaint,
+			context.paused));
+	}
 	auto texttop = context.st->textTop;
 	if (const auto folder = entry->asFolder()) {
 		const auto availableWidth = PaintWideCounter(

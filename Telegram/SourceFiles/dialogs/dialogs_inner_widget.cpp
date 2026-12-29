@@ -2311,6 +2311,13 @@ void InnerWidget::paintPeerSearchResult(
 		const auto skip = result->badge.drawVerified(p, position, st);
 		rectForName.setLeft(position.x() + skip + st::dialogsChatTypeSkip);
 	}
+	rectForName.setLeft(rectForName.x() + result->badge.drawOwner(
+		p,
+		peer,
+		rectForName.topLeft(),
+		rectForName.height(),
+		[=] { updateSearchResult(peer); },
+		context.paused));
 	const auto badgeWidth = result->badge.drawGetWidth(p, {
 		.peer = peer,
 		.rectForName = rectForName,

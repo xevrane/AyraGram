@@ -20,6 +20,7 @@
 #include "styles/style_widgets.h"
 #include "styles/palette.h"
 
+#include <QtGui/QPainterPath>
 #include <QtGui/QtEvents>
 
 namespace Ui {
@@ -362,11 +363,27 @@ void LayerStackWidget::BackgroundWidget::paintEvent(QPaintEvent *e) {
 	const auto below = frosted
 		&& _specialLayerCache.isNull()
 		&& !specialLayerBox.isEmpty();
+	const auto dimSpecialLayer = [&] {
+		if (!frosted) {
+			p.fillRect(specialLayerBox, st::layerBg);
+			return;
+		}
+		// The picture is dimmed already, so dim only the round box.
+		auto hq = PainterHighQualityEnabler(p);
+		p.setPen(Qt::NoPen);
+		p.setBrush(st::layerBg);
+		p.drawRoundedRect(specialLayerBox, st::boxRadius, st::boxRadius);
+	};
 	if (frosted) {
 		if (below) {
-			p.setClipRegion(QRegion(rect())
-				- specialLayerBox.marginsRemoved({ st::boxRadius, 0, st::boxRadius, 0 })
-				- specialLayerBox.marginsRemoved({ 0, st::boxRadius, 0, st::boxRadius }));
+			// Leave out only the round box, not the squares at its corners.
+			auto around = QPainterPath();
+			around.addRect(rect());
+			around.addRoundedRect(
+				specialLayerBox,
+				st::boxRadius,
+				st::boxRadius);
+			p.setClipPath(around);
 		}
 		p.drawPixmap(rect(), _frost);
 		if (below) {
@@ -392,13 +409,7 @@ void LayerStackWidget::BackgroundWidget::paintEvent(QPaintEvent *e) {
 		if (bottomCorners) {
 			sides |= RectPart::Bottom;
 		}
-		if (topCorners || bottomCorners) {
-			p.setClipRegion(QRegion(rect()) - specialLayerBox.marginsRemoved(QMargins(st::boxRadius, 0, st::boxRadius, 0)) - specialLayerBox.marginsRemoved(QMargins(0, st::boxRadius, 0, st::boxRadius)));
-		}
-		Ui::Shadow::paint(p, specialLayerBox, width(), st::boxRoundShadow, Ui::SpecialLayerShadowCorners(), sides);
-		if (topCorners || bottomCorners) {
-			p.setClipping(false);
-		}
+		Ui::PaintLayerShadow(p, specialLayerBox, sides);
 	}
 
 	if (!layerBox.isEmpty() && !_specialLayerCache.isNull() && overSpecialOpacity < bgOpacity) {
@@ -414,16 +425,12 @@ void LayerStackWidget::BackgroundWidget::paintEvent(QPaintEvent *e) {
 			}
 		}
 		p.setOpacity((bgOpacity - overSpecialOpacity) / (1. - (overSpecialOpacity * st::layerBg->c.alphaF())));
-		p.fillRect(specialLayerBox, st::layerBg);
+		dimSpecialLayer();
 		p.setOpacity(bgOpacity);
 	} else if (!frosted) {
 		p.fillRect(bg, st::layerBg);
 	} else if (below) {
-		p.setClipRegion(
-			QRegion(specialLayerBox.marginsRemoved({ st::boxRadius, 0, st::boxRadius, 0 }))
-			+ specialLayerBox.marginsRemoved({ 0, st::boxRadius, 0, st::boxRadius }));
-		p.fillRect(specialLayerBox, st::layerBg);
-		p.setClipping(false);
+		dimSpecialLayer();
 	}
 
 	if (!_specialLayerCache.isNull() && specialLayerOpacity > 0) {
@@ -435,11 +442,11 @@ void LayerStackWidget::BackgroundWidget::paintEvent(QPaintEvent *e) {
 	if (!layerBox.isEmpty()) {
 		if (!_specialLayerCache.isNull()) {
 			p.setOpacity(overSpecialOpacity);
-			p.fillRect(specialLayerBox, st::layerBg);
+			dimSpecialLayer();
 		}
 		if (_layerCache.isNull()) {
 			p.setOpacity(layerOpacity);
-			Ui::Shadow::paint(p, layerBox, width(), st::boxRoundShadow);
+			Ui::PaintLayerShadow(p, layerBox);
 		}
 	}
 	if (!_layerCache.isNull() && layerOpacity > 0) {
@@ -678,11 +685,11 @@ void LayerStackWidget::setCacheImages() {
 		if (_specialLayer->y() + _specialLayer->height() < height()) {
 			sides |= RectPart::Bottom;
 		}
-		specialLayerCache = Ui::Shadow::grab(_specialLayer, st::boxRoundShadow, sides);
+		specialLayerCache = Ui::GrabWithLayerShadow(_specialLayer, sides);
 	}
 	auto layerCache = QPixmap();
 	if (auto layer = currentLayer()) {
-		layerCache = Ui::Shadow::grab(layer, st::boxRoundShadow);
+		layerCache = Ui::GrabWithLayerShadow(layer);
 	}
 	if (isAncestorOf(window()->focusWidget())) {
 		setFocus();

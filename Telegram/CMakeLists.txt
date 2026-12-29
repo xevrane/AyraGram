@@ -199,6 +199,8 @@ set(ayragram_files
         ayra/ui/ayra_chat_bar.h
         ayra/ui/ayra_side_drop.cpp
         ayra/ui/ayra_side_drop.h
+        ayra/ui/ayra_owner.cpp
+        ayra/ui/ayra_owner.h
         ayra/ui/ayra_panels.cpp
         ayra/ui/ayra_panels.h
         ayra/ui/ayra_tint.cpp
