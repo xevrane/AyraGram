@@ -202,7 +202,11 @@ messages that were deleted before you turned this on.
 - **Filter Zalgo** cleans up names and texts that break the layout.
 - **Local Telegram Premium** shows the star beside your name, only on your side. Premium emoji
   you send look right to other people with AyraGram, and are plain emoji in the normal app. It
+  also shows folder tags in the chat list. It
   does not unlock limits, faster downloads or anything else that Telegram's servers check.
+- **Rich text without Premium**: lists, tables, formulas, headings and hidden sections in the
+  message editor are free. Without Premium they are sent as neat normal text, because Telegram
+  keeps the rich form for Premium accounts. Photos and files inside a text still need Premium.
 - **Repeat Message** sends a message again, and **User Messages** finds what one person wrote
   in a group. Both are in the right-click menu.
 - **Unlimited Recent Stickers**, and **Show Only Added Emojis & Stickers**.

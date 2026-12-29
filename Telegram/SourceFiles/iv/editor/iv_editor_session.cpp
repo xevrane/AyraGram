@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "base/timer.h"
 #include "base/weak_ptr.h"
 #include "base/weak_qptr.h"
+#include "ayra/utils/server_premium.h"
 #include "boxes/premium_preview_box.h"
 #include "chat_helpers/compose/compose_show.h"
 #include "core/application.h"
@@ -270,7 +271,7 @@ private:
 }
 
 [[nodiscard]] bool CanUseRichMessages(not_null<Main::Session*> session) {
-	return session->premium();
+	return Ayra::ServerPremium(session);
 }
 
 enum class RichMessagePosting {
@@ -1095,16 +1096,11 @@ private:
 				ShowRichMessagesPremiumToast(resolveShow());
 				return false;
 			}
-			OfferRichMessagePremiumChoice(
-				resolveShow(),
-				_session,
-				page,
-				[=] {
-					if (const auto strong = weak.get()) {
-						strong->submitWithoutFormatting(page);
-					}
-				},
-				_mode == Mode::Edit);
+			crl::on_main(weak, [=] {
+				if (const auto strong = weak.get()) {
+					strong->submitWithoutFormatting(page);
+				}
+			});
 			return false;
 		}
 		auto page = std::shared_ptr<const RichPage>(
@@ -4940,11 +4936,11 @@ bool CanAuthorRichMessages(not_null<Main::Session*> session) {
 }
 
 bool SessionPremium(not_null<Main::Session*> session) {
-	return session->premium();
+	return Ayra::ServerPremium(session);
 }
 
 rpl::producer<bool> AmPremiumValue(not_null<Main::Session*> session) {
-	return ::Data::AmPremiumValue(session);
+	return Ayra::ServerPremiumValue(session);
 }
 
 rpl::producer<int> StarsPerMessageValue(

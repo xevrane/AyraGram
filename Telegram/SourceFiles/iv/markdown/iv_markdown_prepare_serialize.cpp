@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "iv/markdown/iv_markdown_prepare_serialize.h"
 
+#include "ayra/utils/plain_math.h"
 #include "base/variant.h"
 #include "ui/text/text.h"
 #include "ui/text/text_utilities.h"
@@ -559,9 +560,11 @@ void ExpandInlineTextObjects(
 			continue;
 		}
 		auto nested = EntitiesInText();
-		const auto replacement = v::match(object->data, [](
+		const auto replacement = v::match(object->data, [&](
 				const InlineTextObjectFormulaData &data) {
-			return data.trimmedTex;
+			return withIcons
+				? data.trimmedTex
+				: Ayra::PlainMath::FromTex(data.trimmedTex);
 		}, [](const InlineTextObjectIvImageData &data) {
 			return data.replacementText;
 		}, [&](const InlineTextObjectButtonData &data) {

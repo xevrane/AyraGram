@@ -26,11 +26,29 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/ui_utility.h"
 
 // AyraGram includes
+#include "ayra/ayra_features.h"
 #include "ayra/ayra_settings.h"
+#include "ayra/utils/server_premium.h"
 
 
 namespace Data {
 namespace {
+
+[[nodiscard]] bool LocalTags(not_null<Main::Session*> session) {
+	return session->premium()
+		&& !Ayra::ServerPremium(session)
+		&& Ayra::Features::Get().localFolderTags.current();
+}
+
+// Without a color the tag is not shown.
+[[nodiscard]] ChatFilter WithLocalColor(
+		ChatFilter filter,
+		not_null<Main::Session*> session) {
+	constexpr auto kColors = 7;
+	return (filter.id() && !filter.colorIndex() && LocalTags(session))
+		? filter.withColorIndex(uint8(filter.id() % kColors))
+		: filter;
+}
 
 constexpr auto kRefreshSuggestedTimeout = 7200 * crl::time(1000);
 constexpr auto kLoadExceptionsAfter = 100;
@@ -450,7 +468,7 @@ void ChatFilters::setPreloaded(
 		const QVector<MTPDialogFilter> &result,
 		bool tagsEnabled) {
 	_loadRequestId = -1;
-	_tagsEnabled = tagsEnabled;
+	_tagsEnabled = tagsEnabled || LocalTags(&_owner->session());
 	received(result);
 	crl::on_main(&_owner->session(), [=] {
 		if (_loadRequestId == -1) {
@@ -476,7 +494,8 @@ void ChatFilters::load(bool force) {
 	api.request(_loadRequestId).cancel();
 	_loadRequestId = api.request(MTPmessages_GetDialogFilters(
 	)).done([=](const MTPmessages_DialogFilters &result) {
-		_tagsEnabled = result.data().is_tags_enabled();
+		_tagsEnabled = result.data().is_tags_enabled()
+			|| LocalTags(&_owner->session());
 		received(result.data().vfilters().v);
 		_loadRequestId = 0;
 	}).fail([=] {
@@ -504,6 +523,14 @@ void ChatFilters::requestToggleTags(bool value, Fn<void()> fail) {
 	if (_toggleTagsRequestId) {
 		return;
 	}
+	const auto session = &_owner->session();
+	if (session->premium() && !Ayra::ServerPremium(session)) {
+		// The server keeps them for Premium, so we show them ourselves.
+		Ayra::Features::Set(Ayra::Features::Get().localFolderTags, value);
+		_tagsEnabled = value;
+		reload(); // Apply our colors.
+		return;
+	}
 	_toggleTagsRequestId = _owner->session().api().request(
 		MTPmessages_ToggleDialogFilterTags(MTP_bool(value))
 	).done([=](const MTPBool &result) {
@@ -524,7 +551,9 @@ void ChatFilters::received(const QVector<MTPDialogFilter> &list) {
 	auto position = 0;
 	auto changed = false;
 	for (const auto &filter : list) {
-		auto parsed = ChatFilter::FromTL(filter, _owner);
+		auto parsed = WithLocalColor(
+			ChatFilter::FromTL(filter, _owner),
+			&_owner->session());
 		if (settings.hideAllChatsFolder()
 			&& parsed.id() == 0
 			&& list.size() > 1) {
@@ -568,7 +597,9 @@ void ChatFilters::apply(const MTPUpdate &update) {
 
 	update.match([&](const MTPDupdateDialogFilter &data) {
 		if (const auto filter = data.vfilter()) {
-			auto parsed = ChatFilter::FromTL(*filter, _owner);
+			auto parsed = WithLocalColor(
+				ChatFilter::FromTL(*filter, _owner),
+				&_owner->session());
 			if (settings.hideAllChatsFolder() && parsed.id() == 0) {
 				return;
 			}

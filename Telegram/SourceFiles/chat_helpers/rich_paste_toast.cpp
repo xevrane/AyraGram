@@ -124,9 +124,7 @@ void ShowRichPasteToast(RichPasteToastArgs &&args) {
 	const auto undo = (args.offer == RichPasteOffer::Plain);
 	const auto field = (args.offer == RichPasteOffer::Field);
 	const auto markdown = (args.offer == RichPasteOffer::Markdown);
-	const auto locked = !undo
-		&& !field
-		&& !Iv::Editor::SessionPremium(session);
+	const auto locked = false; // Sent as normal text without Premium.
 	if (locked
 		&& Core::App().settings().readPref<bool>(
 			"rich_paste_toast_hidden",

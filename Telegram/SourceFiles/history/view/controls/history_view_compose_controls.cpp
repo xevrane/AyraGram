@@ -146,6 +146,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_layers.h"
 
 // AyraGram includes
+#include "ayra/utils/server_premium.h"
 #include "ayra/ayra_settings.h"
 #include "ayra/ui/ayra_compose_box.h"
 #include "ayra/ui/ayra_tint.h"
@@ -5233,8 +5234,8 @@ void ComposeControls::updateSendButtonType() {
 void ComposeControls::updateSendLockBadge() {
 	const auto page = shownRichMessage();
 	_sendLockBadge.fire(page
-		&& !session().premium()
-		&& Iv::RichPageUsesPremiumFormatting(*page));
+		&& !Ayra::ServerPremium(&session())
+		&& !Iv::RichPageIsFlattenSafe(*page));
 }
 
 void ComposeControls::finishAnimating() {

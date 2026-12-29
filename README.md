@@ -410,7 +410,11 @@ Find them in **Settings > AyraGram Preferences**.
 - Shows the Premium star beside your name, **only on your own screen**
 - Premium emoji you send look right to other people with AyraGram. In the normal Telegram app
   they are plain emoji
+- Folder tags in the chat list
 - It is free and off by default. Turn it on in **AyraGram Features**
+
+Lists, tables, formulas and headings in the message editor are free too, also without Local
+Premium. They are sent as neat normal text.
 
 It is **not** Telegram Premium. Bigger limits, faster downloads and everything else that
 Telegram's servers check still need the real one.

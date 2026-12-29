@@ -1187,7 +1187,6 @@ void TopBar::setupActions(not_null<Window::SessionController*> controller) {
 				Window::SectionShow::Way::Forward);
 		});
 		message->setAccessibleName(tr::lng_profile_action_short_message(tr::now));
-		message->setPrimary(true);
 		buttons.push_back(message);
 		_actions->add(message);
 	}

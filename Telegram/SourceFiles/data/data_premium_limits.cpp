@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "data/data_premium_limits.h"
 
+#include "ayra/utils/server_premium.h"
 #include "main/main_app_config.h"
 #include "main/main_session.h"
 
@@ -248,7 +249,8 @@ int PremiumLimits::appConfigLimit(
 }
 
 bool PremiumLimits::isPremium() const {
-	return _session->premium();
+	// The server checks these, Local Premium does not change them.
+	return Ayra::ServerPremium(_session);
 }
 
 LevelLimits::LevelLimits(not_null<Main::Session*> session)

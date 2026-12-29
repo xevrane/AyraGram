@@ -37,6 +37,8 @@ struct Data {
 	rpl::variable<int> quietTill = 7 * 60;
 
 	rpl::variable<bool> autoUpdate = true;
+
+	rpl::variable<bool> localFolderTags = false; // With Local Premium.
 };
 
 [[nodiscard]] Data &Get();

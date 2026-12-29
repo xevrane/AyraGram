@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "history/view/history_view_chat_section.h"
 
+#include "ayra/utils/server_premium.h"
 #include "ayra/ui/ayra_ghost.h"
 #include "api/api_bot.h"
 #include "api/api_chat_participants.h"
@@ -2735,21 +2736,10 @@ void ChatWidget::sendRichDraft(
 		controller()->showToast(tr::lng_attach_failed(tr::now));
 		return;
 	}
-	if (!session().premium()
+	if (!Ayra::ServerPremium(&session())
 		&& Iv::RichPageUsesPremiumFormatting(*page)) {
 		if (Iv::RichPageIsFlattenSafe(*page)) {
-			const auto weak = base::make_weak(this);
-			Iv::Editor::OfferRichMessagePremiumChoice(
-				controller()->uiShow(),
-				&session(),
-				*page,
-				[=] {
-					if (const auto strong = weak.get()) {
-						strong->sendRichDraftWithoutFormatting(
-							page,
-							options);
-					}
-				});
+			sendRichDraftWithoutFormatting(page, options);
 		} else {
 			Iv::Editor::ShowRichMessagesPremiumToast(
 				controller()->uiShow());

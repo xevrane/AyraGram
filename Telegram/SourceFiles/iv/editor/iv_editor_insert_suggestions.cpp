@@ -49,7 +49,6 @@ struct Entry {
 			.icon = &st::ivEditorToolbarHeading1Icon,
 			.shortcut = u"#"_q,
 			.triggers = u"# h1 header title heading"_q,
-			.premium = true,
 		},
 		{
 			.command = Command::Heading2,
@@ -57,7 +56,6 @@ struct Entry {
 			.icon = &st::ivEditorToolbarHeading2Icon,
 			.shortcut = u"##"_q,
 			.triggers = u"## h2"_q,
-			.premium = true,
 		},
 		{
 			.command = Command::Heading3,
@@ -65,7 +63,6 @@ struct Entry {
 			.icon = &st::ivEditorToolbarHeading3Icon,
 			.shortcut = u"###"_q,
 			.triggers = u"### h3"_q,
-			.premium = true,
 		},
 		{
 			.command = Command::Heading4,
@@ -73,7 +70,6 @@ struct Entry {
 			.icon = &st::ivEditorToolbarHeading4Icon,
 			.shortcut = u"####"_q,
 			.triggers = u"#### h4"_q,
-			.premium = true,
 		},
 		{
 			.command = Command::Heading5,
@@ -81,7 +77,6 @@ struct Entry {
 			.icon = &st::ivEditorToolbarHeading5Icon,
 			.shortcut = u"#####"_q,
 			.triggers = u"##### h5"_q,
-			.premium = true,
 		},
 		{
 			.command = Command::Heading6,
@@ -89,7 +84,6 @@ struct Entry {
 			.icon = &st::ivEditorToolbarHeading6Icon,
 			.shortcut = u"######"_q,
 			.triggers = u"###### h6"_q,
-			.premium = true,
 		},
 		{
 			.command = Command::Blockquote,
@@ -104,7 +98,6 @@ struct Entry {
 			.icon = &st::ivEditorToolbarPullquoteIcon,
 			.shortcut = u"/pullquote"_q,
 			.triggers = u"pullquote"_q,
-			.premium = true,
 		},
 		{
 			.command = Command::Code,
@@ -119,7 +112,6 @@ struct Entry {
 			.icon = &st::ivEditorToolbarFooterIcon,
 			.shortcut = u"/footer"_q,
 			.triggers = u"footer caption"_q,
-			.premium = true,
 		},
 		{
 			.command = Command::BulletList,
@@ -127,7 +119,6 @@ struct Entry {
 			.icon = &st::ivEditorToolbarBulletListIcon,
 			.shortcut = u"-"_q,
 			.triggers = u"- list bullet unordered ul"_q,
-			.premium = true,
 		},
 		{
 			.command = Command::OrderedList,
@@ -135,7 +126,6 @@ struct Entry {
 			.icon = &st::ivEditorToolbarOrderedListIcon,
 			.shortcut = u"1."_q,
 			.triggers = u"1. ordered numbered ol"_q,
-			.premium = true,
 		},
 		{
 			.command = Command::TaskList,
@@ -143,7 +133,6 @@ struct Entry {
 			.icon = &st::ivEditorToolbarTaskListIcon,
 			.shortcut = u"[]"_q,
 			.triggers = u"[] todo task checklist checkbox"_q,
-			.premium = true,
 		},
 		{
 			.command = Command::Details,
@@ -151,7 +140,6 @@ struct Entry {
 			.icon = &st::ivEditorToolbarDetailsIcon,
 			.shortcut = u"/details"_q,
 			.triggers = u"details toggle collapse"_q,
-			.premium = true,
 		},
 		{
 			.command = Command::Button,
@@ -166,7 +154,6 @@ struct Entry {
 			.icon = &st::ivEditorToolbarTableIcon,
 			.shortcut = u"/table"_q,
 			.triggers = u"table grid"_q,
-			.premium = true,
 		},
 		{
 			.command = Command::Math,
@@ -174,7 +161,6 @@ struct Entry {
 			.icon = &st::ivEditorToolbarMathIcon,
 			.shortcut = u"/math"_q,
 			.triggers = u"math latex formula expression"_q,
-			.premium = true,
 		},
 		{
 			.command = Command::Divider,
@@ -182,7 +168,6 @@ struct Entry {
 			.icon = &st::ivEditorToolbarDividerIcon,
 			.shortcut = u"/divider"_q,
 			.triggers = u"divider line separator rule"_q,
-			.premium = true,
 		},
 		{
 			.command = Command::Media,

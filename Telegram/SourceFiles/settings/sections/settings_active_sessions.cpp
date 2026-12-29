@@ -816,8 +816,11 @@ void SessionsContent::paintEvent(QPaintEvent *e) {
 }
 
 void SessionsContent::shortPollSessions() {
-	const auto left = kShortPollTimeout
-		- (crl::now() - _authorizations->lastReceivedTime());
+	// Zero means nothing was received yet, not "received at the start".
+	const auto received = _authorizations->lastReceivedTime();
+	const auto left = received
+		? (kShortPollTimeout - (crl::now() - received))
+		: crl::time();
 	if (left > 0) {
 		parse(_authorizations->list());
 		_shortPollTimer.cancel();
