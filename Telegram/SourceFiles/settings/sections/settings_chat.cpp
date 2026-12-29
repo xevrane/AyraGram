@@ -1246,7 +1246,7 @@ void BuildLivePreviewSection(SectionBuilder &builder) {
 			.widget = std::move(widget),
 			.margin = style::margins(
 				0,
-				st::defaultVerticalListSkip,
+				0,
 				0,
 				st::defaultVerticalListSkip),
 		};

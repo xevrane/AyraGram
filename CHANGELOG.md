@@ -3,6 +3,26 @@
 This file lists what changed in AyraGram. Changes in the Telegram Desktop version it is
 based on are in [changelog.txt](changelog.txt).
 
+## 7.5.4 (December 2026)
+
+### Added
+
+- An animated crystal cat beside the name of the owner of AyraGram. It goes by the account ID, so
+  nobody can copy it with a name or a photo
+
+### Changed
+
+- **Open Telegram links with AyraGram** replaces "Register URL Scheme", and opens the Windows page
+  where you choose the app
+
+### Fixed
+
+- Square corners over the message preview in Chat Settings
+- Settings pages that stopped in a straight line above the bottom of the window
+- A darker square behind the round corners of windows and boxes
+- Square corners on lists inside cards, such as the devices in Active sessions
+- The **Block user** row and the search row in Settings, which were out of line with the cards
+
 ## 7.5.3 (December 2026)
 
 ### Added

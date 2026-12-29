@@ -805,6 +805,14 @@ void TopBarWidget::paintTopBar(Painter &p) {
 			nameleft += skip + st::dialogsChatTypeSkip;
 			namewidth -= skip + st::dialogsChatTypeSkip;
 		}
+		const auto ownerSkip = _titleBadge.drawOwner(
+			p,
+			namePeer,
+			{ nameleft, nametop },
+			st::msgNameStyle.font->height,
+			[=] { update(); });
+		nameleft += ownerSkip;
+		namewidth -= ownerSkip;
 		const auto history = _activeChat.key.history();
 		const auto badgeWidth = _titleBadge.drawGetWidth(p, {
 			.peer = namePeer,

@@ -19,6 +19,10 @@ struct HistoryMessageReplyMarkup;
 struct HistoryMessageSuggestion;
 struct HistoryMessageReply;
 
+namespace Ayra {
+class OwnerIcon;
+} // namespace Ayra
+
 namespace Data {
 struct ReactionId;
 } // namespace Data
@@ -559,6 +563,7 @@ private:
 	mutable Ui::Text::String _fromName;
 	mutable std::unique_ptr<Ui::Text::CustomEmoji> _fromNameVerification;
 	mutable std::unique_ptr<FromNameStatus> _fromNameStatus;
+	mutable std::unique_ptr<Ayra::OwnerIcon> _ownerIcon;
 	mutable std::unique_ptr<Ui::RoundCheckbox> _selectionRoundCheckbox;
 	mutable uint32 _fromNameVersion : 16 = 0;
 	uint32 _nonTextMaxWidth : 16 = 0;

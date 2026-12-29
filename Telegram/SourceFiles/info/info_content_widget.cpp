@@ -38,6 +38,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "window/window_session_controller.h"
 
 #include "styles/style_info.h"
+#include "styles/style_layers.h"
 #include "styles/style_profile.h"
 
 namespace Info {
@@ -163,6 +164,17 @@ bool ContentWidget::isStackBottom() const {
 void ContentWidget::paintEvent(QPaintEvent *e) {
 	auto p = QPainter(this);
 	if (_paintPadding.isNull()) {
+		if (_layerCorners) {
+			const auto size = st::boxRadius;
+			auto clip = QRegion(rect());
+			if (_layerCorners & RectPart::BottomLeft) {
+				clip -= QRect(0, height() - size, size, size);
+			}
+			if (_layerCorners & RectPart::BottomRight) {
+				clip -= QRect(width() - size, height() - size, size, size);
+			}
+			p.setClipRegion(clip);
+		}
 		p.fillRect(e->rect(), _bg);
 	} else {
 		const auto &r = e->rect();
@@ -313,6 +325,15 @@ void ContentWidget::updateInnerPadding() {
 void ContentWidget::setAyraGutter() {
 	_gutter = true;
 	_bg = st::boxDividerBg;
+	update();
+}
+
+void ContentWidget::setAyraLayerCorners(RectParts corners) {
+	if (_layerCorners == corners) {
+		return;
+	}
+	_layerCorners = corners;
+	setAttribute(Qt::WA_OpaquePaintEvent, !corners);
 	update();
 }
 

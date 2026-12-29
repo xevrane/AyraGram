@@ -77,6 +77,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 // AyraGram includes
 #include "ayra/ayra_settings.h"
+#include "ayra/ui/ayra_owner.h"
 #include "ayra/ui/ayra_tint.h"
 #include "ayra/features/filters/filters_controller.h"
 #include "ayra/features/message_shot/message_shot.h"
@@ -114,6 +115,25 @@ constexpr auto kMinWidthAppearDuration = crl::time(160);
 		int availableWidth = kMaxWidth) {
 	const auto skip = st::emojiSize + st::dialogsChatTypeSkip;
 	return (iconId && availableWidth > skip) ? skip : 0;
+}
+
+[[nodiscard]] int FromNameOwnerSkip(
+		PeerData *from,
+		int availableWidth = kMaxWidth) {
+	const auto skip = Ayra::IsOwner(from)
+		? Ayra::OwnerIcon::Skip(st::msgNameFont->height)
+		: 0;
+	return (availableWidth > skip) ? skip : 0;
+}
+
+[[nodiscard]] ClickHandlerPtr OwnerLink() {
+	static const auto result = std::make_shared<LambdaClickHandler>([](
+			ClickContext context) {
+		if (const auto controller = ExtractController(context)) {
+			controller->showToast(tr::ayra_OwnerOfAyraGram(tr::now));
+		}
+	});
+	return result;
 }
 
 [[nodiscard]] int RevealLineRight(const Ui::Text::LineLayoutInfo &line) {
@@ -1657,6 +1677,7 @@ QSize Message::performCountOptimalSize() {
 					: item->displayHiddenSenderInfo()->nameText();
 				auto namew = st::msgPadding.left()
 					+ FromNameVerificationSkip(FromNameVerificationId(from))
+					+ FromNameOwnerSkip(from)
 					+ name.maxWidth()
 					+ (_fromNameStatus
 						? st::dialogsPremiumIcon.icon.width()
@@ -2653,8 +2674,11 @@ void Message::paintFromName(
 	const auto verificationSkip = FromNameVerificationSkip(
 		verificationId,
 		availableWidth);
-	availableLeft += verificationSkip;
-	availableWidth -= verificationSkip;
+	const auto ownerSkip = FromNameOwnerSkip(
+		from,
+		availableWidth - verificationSkip);
+	availableLeft += verificationSkip + ownerSkip;
+	availableWidth -= verificationSkip + ownerSkip;
 	const auto info = from ? nullptr : item->displayHiddenSenderInfo();
 	Assert(from || info);
 	const auto nameFg = FromNameFg(
@@ -2744,7 +2768,7 @@ void Message::paintFromName(
 		QRect(
 			trect.left(),
 			trect.top(),
-			verificationSkip + nameWidth,
+			verificationSkip + ownerSkip + nameWidth,
 			st::msgNameFont->height),
 		trect.topLeft());
 	paintFromNameVerification(
@@ -2753,6 +2777,18 @@ void Message::paintFromName(
 		trect.topLeft(),
 		nameFg,
 		context.now);
+	if (ownerSkip) {
+		if (!_ownerIcon) {
+			_ownerIcon = std::make_unique<Ayra::OwnerIcon>();
+		}
+		_ownerIcon->paint(
+			p,
+			trect.topLeft() + QPoint(verificationSkip, 0),
+			st::msgNameFont->height,
+			[=] { repaint(); },
+			context.paused || AyraFeatures::MessageShot::isTakingShot());
+		p.setPen(nameFg);
+	}
 	nameText->draw(p, {
 		.position = { availableLeft, trect.top() },
 		.availableWidth = nameAvailableWidth,
@@ -4419,8 +4455,18 @@ bool Message::getStateFromName(
 		const auto verificationSkip = FromNameVerificationSkip(
 			FromNameVerificationId(from),
 			availableWidth);
-		availableLeft += verificationSkip;
-		availableWidth -= verificationSkip;
+		const auto ownerSkip = FromNameOwnerSkip(
+			from,
+			availableWidth - verificationSkip);
+		const auto ownerLeft = availableLeft + verificationSkip;
+		if (ownerSkip
+			&& point.x() >= ownerLeft
+			&& point.x() < ownerLeft + ownerSkip) {
+			outResult->link = OwnerLink();
+			return true;
+		}
+		availableLeft += verificationSkip + ownerSkip;
+		availableWidth -= verificationSkip + ownerSkip;
 		const auto nameText = [&]() -> const Ui::Text::String * {
 			if (from) {
 				validateFromNameText(from);
@@ -6586,6 +6632,7 @@ void Message::fromNameUpdated(int width) const {
 		- st::msgPadding.right();
 	const auto available = nameLineWidth
 		- FromNameVerificationSkip(FromNameVerificationId(from), nameLineWidth)
+		- FromNameOwnerSkip(from)
 		- (_fromNameStatus
 			? (st::dialogsPremiumIcon.icon.width()
 				+ st::msgServiceFont->spacew)

@@ -264,13 +264,7 @@ bool ShowReactionPreview(
 
 			backgroundRaw->paintOn([=](QPainter &p) {
 				const auto innerRect = backgroundRaw->rect() - shadowExtend;
-				Ui::Shadow::paint(
-					p,
-					innerRect,
-					backgroundRaw->width(),
-					st::boxRoundShadow,
-					Ui::SpecialLayerShadowCorners(),
-					RectPart::Full);
+				Ui::PaintLayerShadow(p, innerRect);
 				auto hq = PainterHighQualityEnabler(p);
 				p.setPen(Qt::NoPen);
 				p.setBrush(st::windowBg);

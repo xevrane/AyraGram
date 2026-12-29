@@ -37,9 +37,9 @@ approvals to 1.
 3. Make the setup file with [Inno Setup](https://jrsoftware.org/isinfo.php) 6:
 
    ```bat
-   ISCC.exe /DMyAppVersion=7.5.3 /DMyAppVersionFull=7.5.3 /DMyBuildTarget=win64 ^
+   ISCC.exe /DMyAppVersion=7.5.4 /DMyAppVersionFull=7.5.4 /DMyBuildTarget=win64 ^
      /DReleasePath=D:\TBuild\tdesktop\out\Release ^
-     /DMyOutputBaseFilename=AyraGram-7.5.3-windows-x64-setup ^
+     /DMyOutputBaseFilename=AyraGram-7.5.4-windows-x64-setup ^
      /OD:\TBuild\release Telegram\build\setup.iss
    ```
 
@@ -52,7 +52,7 @@ approvals to 1.
    ```
 5. Install, open, update and remove the setup version. Open the portable version from an empty
    folder. Both must show the login page.
-6. Create a release with a new tag such as `v7.5.3`. Add both files and their SHA-256 checksums.
+6. Create a release with a new tag such as `v7.5.4`. Add both files and their SHA-256 checksums.
    Don't rename the zip, and don't mark the release as a pre-release. Otherwise the app does not
    find it.
 7. Download both files again and compare the checksums.

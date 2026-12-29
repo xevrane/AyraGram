@@ -71,6 +71,14 @@ Widget::Widget(
 	if (!_type->hasCustomTopBar() && !_inner->hasFlexibleTopBar()) {
 		setAyraCards(Ayra::CardsSkip());
 		Ayra::SetupCards(_inner);
+
+		// These are as wide as the cards, so keep them in line.
+		if (_pinnedToTop) {
+			_pinnedToTop->moveToLeft(Ayra::CardsSkip(), 0);
+		}
+		if (_pinnedToBottom) {
+			_pinnedToBottom->moveToLeft(Ayra::CardsSkip(), 0);
+		}
 	}
 	_inner->sectionShowOther(
 	) | rpl::on_next([=](Type type) {

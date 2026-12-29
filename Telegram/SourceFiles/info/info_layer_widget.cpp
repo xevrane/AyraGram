@@ -108,6 +108,10 @@ void LayerWidget::setupSidebar() {
 	}
 	_contentWrap->contentChanged() | rpl::on_next([=] {
 		refreshSidebarActive();
+		if (_sidebar && !_inResize) {
+			// Pages with cards go down to the edge, others don't.
+			resizeToWidth(width());
+		}
 		update();
 	}, lifetime());
 }
@@ -414,6 +418,10 @@ QRect LayerWidget::countGeometry(int newWidth) {
 	const auto &parentSize = parentWidget()->size();
 	const auto windowWidth = parentSize.width();
 	const auto windowHeight = parentSize.height();
+	const auto content = _contentWrap->content().data();
+	const auto cardsTillEdge = content
+		&& content->ayraCards()
+		&& !_contentWrap->scrollBottomSkip();
 	if (_sidebar) {
 		const auto size = Ayra::SettingsSidebar::LayerSize(parentSize);
 		const auto side = Ayra::SettingsSidebar::Width();
@@ -424,8 +432,13 @@ QRect LayerWidget::countGeometry(int newWidth) {
 			side,
 			0,
 			newWidth - side,
-			size.height() - radius,
+			size.height() - (cardsTillEdge ? 0 : radius),
 		}, false, false, 0, size.height());
+		if (content) {
+			content->setAyraLayerCorners(cardsTillEdge
+				? RectParts(RectPart::BottomRight)
+				: RectParts());
+		}
 		return QRect(
 			(windowWidth - newWidth) / 2,
 			(windowHeight - size.height()) / 2,
@@ -461,8 +474,13 @@ QRect LayerWidget::countGeometry(int newWidth) {
 		additionalScroll += contentBottom;
 	}
 	_contentTillBottom = _tillBottom && !_contentWrap->scrollBottomSkip();
-	if (_contentTillBottom) {
+	if (_contentTillBottom || (cardsTillEdge && !_tillBottom)) {
 		contentHeight += contentBottom;
+	}
+	if (content) {
+		content->setAyraLayerCorners((cardsTillEdge && !_tillBottom)
+			? (RectPart::BottomLeft | RectPart::BottomRight)
+			: RectParts());
 	}
 	_contentWrap->updateGeometry({
 		contentLeft,

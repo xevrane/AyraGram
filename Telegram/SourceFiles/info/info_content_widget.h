@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "info/info_wrap_widget.h"
 #include "ui/controls/swipe_handler.h"
 #include "ui/controls/swipe_handler_data.h"
+#include "ui/rect_part.h"
 
 namespace Api {
 struct WhoReadList;
@@ -106,6 +107,11 @@ public:
 	[[nodiscard]] const style::color &ayraBg() const {
 		return _bg;
 	}
+	[[nodiscard]] bool ayraCards() const {
+		return _cardsSkip > 0;
+	}
+	// The layer paints these corners, they are round.
+	void setAyraLayerCorners(RectParts corners);
 	[[nodiscard]] bool isStackBottom() const;
 
 	rpl::producer<int> scrollHeightValue() const;
@@ -259,6 +265,7 @@ private:
 
 	style::color _bg;
 	int _cardsSkip = 0;
+	RectParts _layerCorners;
 	bool _gutter = false;
 	rpl::variable<int> _scrollTopSkip = -1;
 	rpl::variable<int> _scrollBottomSkip = 0;

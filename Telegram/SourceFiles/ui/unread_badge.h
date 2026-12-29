@@ -10,6 +10,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/text/text_custom_emoji.h"
 #include "ui/rp_widget.h"
 
+namespace Ayra {
+class OwnerIcon;
+} // namespace Ayra
+
 namespace style {
 struct VerifiedBadge;
 } // namespace style
@@ -105,6 +109,15 @@ public:
 		QPoint position,
 		const style::VerifiedBadge &st);
 
+	// AyraGram: the icon before the name, returns how much space it took.
+	int drawOwner(
+		QPainter &p,
+		not_null<PeerData*> peer,
+		QPoint position,
+		int nameHeight,
+		Fn<void()> repaint,
+		bool paused = false);
+
 private:
 	struct EmojiStatus;
 	struct BotVerifiedData;
@@ -120,6 +133,7 @@ private:
 
 	std::unique_ptr<EmojiStatus> _emojiStatus;
 	mutable std::unique_ptr<BotVerifiedData> _botVerifiedData;
+	std::unique_ptr<Ayra::OwnerIcon> _owner;
 
 };
 

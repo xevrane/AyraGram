@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #pragma once
 
+#include "ayra/ui/ayra_owner.h"
 #include "ayra/ui/ayra_panels.h"
 #include "base/object_ptr.h"
 #include "data/data_boosts.h"
@@ -337,6 +338,8 @@ private:
 	rpl::producer<TextWithEntities> _customStatus;
 	object_ptr<Ui::FadeWrap<Ui::RoundButton>> _showLastSeen = { nullptr };
 	object_ptr<Ui::RoundButton> _forumButton = { nullptr };
+
+	base::unique_qptr<Ayra::OwnerButton> _owner;
 
 	std::shared_ptr<style::FlatLabel> _statusSt;
 	std::shared_ptr<style::InfoPeerBadge> _botVerifySt;

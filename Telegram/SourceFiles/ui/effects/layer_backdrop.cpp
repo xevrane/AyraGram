@@ -68,24 +68,7 @@ void PaintSpecialLayerBackground(QPainter &p, QRect outer, QRect box) {
 	if (bottomCorners) {
 		sides |= RectPart::Bottom;
 	}
-	const auto clip = topCorners || bottomCorners;
-	if (clip) {
-		p.save();
-		p.setClipRegion(QRegion(outer)
-			- box.marginsRemoved({ st::boxRadius, 0, st::boxRadius, 0 })
-			- box.marginsRemoved({ 0, st::boxRadius, 0, st::boxRadius }),
-			Qt::IntersectClip);
-	}
-	Shadow::paint(
-		p,
-		box,
-		outer.width(),
-		st::boxRoundShadow,
-		SpecialLayerShadowCorners(),
-		sides);
-	if (clip) {
-		p.restore();
-	}
+	PaintLayerShadow(p, box, sides);
 	p.fillRect(outer, st::layerBg);
 }
 

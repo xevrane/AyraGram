@@ -988,7 +988,12 @@ int PeerListRow::paintNameIconGetLeadingWidth(
 	}
 	const auto info = peer()->botVerifyDetails();
 	if (!info) {
-		return 0;
+		return _badge.drawOwner(
+			p,
+			peer(),
+			{ nameLeft, nameTop },
+			st::semiboldFont->height,
+			std::move(repaint));
 	}
 	if (!_badge.ready(info)) {
 		_badge.set(

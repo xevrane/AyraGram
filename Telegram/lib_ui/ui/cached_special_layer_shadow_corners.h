@@ -6,8 +6,19 @@
 //
 #pragma once
 
+#include "ui/rect_part.h"
+
 namespace Ui {
 
-[[nodiscard]] const std::array<QImage, 4> &SpecialLayerShadowCorners();
+class RpWidget;
+
+// AyraGram: the shadow of boxes and layers, it follows their round corners.
+void PaintLayerShadow(
+	QPainter &p,
+	QRect box,
+	RectParts sides = RectPart::AllSides);
+[[nodiscard]] QPixmap GrabWithLayerShadow(
+	not_null<RpWidget*> target,
+	RectParts sides = RectPart::AllSides);
 
 } // namespace Ui

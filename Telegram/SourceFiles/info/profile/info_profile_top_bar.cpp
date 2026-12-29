@@ -534,6 +534,16 @@ TopBar::TopBar(
 	_title->setContextCopyText(tr::lng_profile_copy_fullname(tr::now));
 	_title->setSelectable(true);
 
+	if (Ayra::IsOwner(_peer) && !_savedMessages && !_topic) {
+		_owner = base::make_unique_q<Ayra::OwnerButton>(
+			this,
+			_gifPausedChecker);
+		_owner->setClickedCallback([=] {
+			controller->showToast(tr::ayra_OwnerOfAyraGram(tr::now));
+		});
+		_owner->show();
+	}
+
 	auto badgeUpdates = rpl::producer<rpl::empty_value>();
 	if (_badge) {
 		badgeUpdates = rpl::merge(
@@ -2243,6 +2253,10 @@ void TopBar::updateTitlePosition(float64 progressCurrent) {
 	if (verifiedWidget || badgeWidget) {
 		badgesWidth += st::infoVerifiedCheckPosition.x();
 	}
+	const auto ownerSkip = _owner
+		? (_owner->width() + st::infoVerifiedCheckPosition.x())
+		: 0;
+	badgesWidth += ownerSkip;
 	const auto titleWidth = width()
 		- interpolatedPadding
 		- reservedRight
@@ -2274,7 +2288,7 @@ void TopBar::updateTitlePosition(float64 progressCurrent) {
 	if (verifiedWidget || badgeWidget) {
 		totalElementsWidth += st::infoVerifiedCheckPosition.x();
 	}
-	totalElementsWidth += botVerifySkip;
+	totalElementsWidth += botVerifySkip + ownerSkip;
 
 	auto titleLeft = anim::interpolate(
 		titleMostLeft,
@@ -2287,6 +2301,13 @@ void TopBar::updateTitlePosition(float64 progressCurrent) {
 			badgeTop,
 			badgeBottom);
 		titleLeft += margins.left() + botVerifySkip;
+	}
+
+	if (_owner) {
+		_owner->moveToLeft(
+			titleLeft,
+			titleTop + (_title->height() - _owner->height()) / 2);
+		titleLeft += ownerSkip;
 	}
 
 	_title->moveToLeft(titleLeft, titleTop);
