@@ -337,6 +337,32 @@ blue theme for people who like the classic look.
 - Unused memory goes back to Windows when nobody uses the app for a while
 - A fault that filled the memory while the window was covered or the screen was off is fixed
 
+### Memory compared with Telegram Desktop
+
+In our test, AyraGram needed **about a third less memory** than the official app after a fresh
+start: around 325 MB instead of around 490 MB.
+
+| After a fresh start | Telegram Desktop 7.4.7 | AyraGram 7.5.3 |
+| --- | ---: | ---: |
+| First run | 494 MB | 326 MB |
+| Second run | 582 MB | 325 MB |
+| Third run | 470 MB | 320 MB |
+
+Telegram Desktop had three accounts and AyraGram had two, and that explains part of the
+difference. AyraGram needs more memory the longer you use it.
+
+<details>
+<summary><b>How this was measured</b></summary>
+
+- Both apps ran at the same time on the same Windows 11 computer, with windows of the same size
+- Both were logged in, and no chat was opened
+- The numbers are the private memory of each app, 40 to 45 seconds after the start
+- Telegram Desktop was the version from the Microsoft Store
+
+</details>
+
+### Before and after
+
 Measured on one computer with a 180 Hz screen while AyraGram was being made:
 
 | | Before | After |
