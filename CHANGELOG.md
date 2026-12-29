@@ -30,6 +30,7 @@ based on are in [changelog.txt](changelog.txt).
 
 ### Fixed
 
+- A crash after leaving a chat while the mouse was on the buttons beside a message
 - Square corners over the message preview in Chat Settings
 - Settings pages that stopped in a straight line above the bottom of the window
 - A darker square behind the round corners of windows and boxes

@@ -6983,6 +6983,9 @@ ListWidget::~ListWidget() {
 	lifetime().destroy();
 
 	// Destroy child widgets first, because they may invoke leaveEvent-s.
+	// They must not find the message actions here, or they would start
+	// the timer of a destroyed object.
+	base::take(_messageActions).reset();
 	_emptyInfo = nullptr;
 	if (const auto raw = _menu.release()) {
 		crl::on_main(raw, [=] {

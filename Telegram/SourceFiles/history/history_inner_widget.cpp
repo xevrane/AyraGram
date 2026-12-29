@@ -5022,10 +5022,12 @@ void HistoryInner::enterEventHook(QEnterEvent *e) {
 }
 
 void HistoryInner::leaveEventHook(QEvent *e) {
-	if (!_messageActions->underCursor()) {
+	if (!_messageActions || !_messageActions->underCursor()) {
 		_reactionsManager->updateButton({ .cursorLeft = true });
 	}
-	_messageActions->hideSoon();
+	if (_messageActions) {
+		_messageActions->hideSoon();
+	}
 	_replyButtonManager->updateButton({});
 	if (auto item = Element::Hovered()) {
 		repaintItem(item);
@@ -5089,6 +5091,10 @@ void HistoryInner::setupThanosEffect() {
 }
 
 HistoryInner::~HistoryInner() {
+	// Destroying it may send a leaveEvent to this widget, which must not
+	// find it here and start the timer of a destroyed object.
+	base::take(_messageActions).reset();
+
 	if (_overlayHost) {
 		_overlayHost->hide();
 	}
@@ -6556,6 +6562,9 @@ void HistoryInner::setupMessageActions() {
 }
 
 void HistoryInner::updateMessageActions(Element *view) {
+	if (!_messageActions) {
+		return;
+	}
 	const auto item = view ? view->data().get() : nullptr;
 	const auto top = view ? itemTop(view) : -1;
 	if (!item
