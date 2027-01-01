@@ -14,6 +14,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "mtproto/facade.h"
 #include "platform/platform_specific.h"
 
+#include <QtCore/QThread>
+
 namespace {
 
 constexpr auto kLogPartMinutes = 15;
@@ -70,6 +72,25 @@ QString _logsFilePath(LogDataType type, const QString &postfix = QString()) {
 }
 
 int32 LogsStartIndexChosen = -1;
+
+constexpr auto kStartLogsCount = 10;
+constexpr auto kBusyFileTries = 20;
+constexpr auto kBusyFileWait = 50; // Milliseconds.
+
+// An antivirus or another copy can hold a log file for a moment.
+template <typename Method>
+[[nodiscard]] bool RetryWhileBusy(Method method) {
+	for (auto i = 0; i != kBusyFileTries; ++i) {
+		if (i) {
+			QThread::msleep(kBusyFileWait);
+		}
+		if (method()) {
+			return true;
+		}
+	}
+	return false;
+}
+
 QString _logsEntryStart() {
 	static thread_local auto threadId = ThreadCounter++;
 	static auto index = std::atomic<uint64>(1);
@@ -174,7 +195,9 @@ private:
 				const auto targetName = _logsFilePath(type, postfix);
 
 				auto target = QFile(targetName);
-				if (target.exists() && !target.remove()) {
+				if (!RetryWhileBusy([&] {
+					return !target.exists() || target.remove();
+				})) {
 					LOG(("Could not delete '%1' file to start new logging: %2").arg(targetName, target.errorString()));
 					return false;
 				}
@@ -187,15 +210,26 @@ private:
 				};
 
 				auto source = QFile(startName);
-				if (!source.rename(targetName)) {
+				const auto renamed = RetryWhileBusy([&] {
+					return source.rename(targetName);
+				});
+				const auto renameError = source.errorString();
+				auto started = QByteArray();
+				if (!renamed && source.open(QIODevice::ReadOnly | QIODevice::Text)) {
+					started = source.readAll();
+					source.close();
+				}
+				if (!reopenStart(targetName)) {
+					const auto openError = files[type]->errorString();
 					if (reopenStart(startName)) {
-						LOG(("Could not rename '%1' to '%2' to start new logging: %3").arg(startName, targetName, source.errorString()));
+						LOG(("Could not open '%1' file to start new logging: %2").arg(targetName, openError));
 					}
 					return false;
 				}
-				if (!reopenStart(targetName)) {
-					LOG(("Could not open '%1' file to start new logging: %2").arg(targetName, files[type]->errorString()));
-					return false;
+				if (!renamed) {
+					// A busy start log is not a reason to refuse to start.
+					files[type]->write(started);
+					LOG(("Could not rename '%1' to '%2', copied it instead: %3").arg(startName, targetName, renameError));
 				}
 				LOG(("Moved logging from '%1' to '%2'!").arg(startName, files[type]->fileName()));
 
@@ -213,27 +247,7 @@ private:
 
 				return true;
 			} else {
-				bool found = false;
-				int32 oldest = -1; // find not existing log_startX.txt or pick the oldest one (by lastModified)
-				QDateTime oldestLastModified;
-				for (int32 i = 0; i < 10; ++i) {
-					QString trying = _logsFilePath(type, u"_start%1"_q.arg(i));
-					files[type]->setFileName(trying);
-					if (!files[type]->exists()) {
-						LogsStartIndexChosen = i;
-						found = true;
-						break;
-					}
-					QDateTime lastModified = QFileInfo(trying).lastModified();
-					if (oldest < 0 || lastModified < oldestLastModified) {
-						oldestLastModified = lastModified;
-						oldest = i;
-					}
-				}
-				if (!found) {
-					files[type]->setFileName(_logsFilePath(type, u"_start%1"_q.arg(oldest)));
-					LogsStartIndexChosen = oldest;
-				}
+				return openStart(mode);
 			}
 		} else {
 			files[type]->setFileName(_logsFilePath(type, postfix));
@@ -260,6 +274,41 @@ NEW LOGGING INSTANCE STARTED!!!\n\
 			}
 
 			return true;
+		}
+		return false;
+	}
+
+	// Creates the file only if nobody else has it, because two copies that
+	// start at the same moment must never share one start log.
+	[[nodiscard]] bool openStart(QIODevice::OpenMode mode) {
+		const auto &file = files[LogDataMain];
+		const auto create = [&](int32 index) {
+			file->setFileName(
+				_logsFilePath(LogDataMain, u"_start%1"_q.arg(index)));
+			if (!file->open(mode | QIODevice::NewOnly)) {
+				return false;
+			}
+			LogsStartIndexChosen = index;
+			return true;
+		};
+		auto existing = std::vector<std::pair<QDateTime, int32>>();
+		for (auto i = int32(); i != kStartLogsCount; ++i) {
+			if (create(i)) {
+				return true;
+			}
+			const auto info = QFileInfo(file->fileName());
+			if (info.exists()) {
+				existing.emplace_back(info.lastModified(), i);
+			}
+		}
+		ranges::sort(existing);
+		for (const auto &[modified, index] : existing) {
+			// This fails for a log that is in use, so the next one is tried.
+			if (QFile::remove(_logsFilePath(
+					LogDataMain,
+					u"_start%1"_q.arg(index))) && create(index)) {
+				return true;
+			}
 		}
 		return false;
 	}
